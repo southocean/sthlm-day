@@ -64,6 +64,11 @@
             ${map ? `<a class="act" href="${map}" target="_blank" rel="noopener">Open in Maps</a>` : ''}
           </div>
         </li>`);
+      (typeof BRANCH !== 'undefined' ? BRANCH : []).filter(b => b.after === s.id).forEach(b =>
+        rows.push(`<li class="branch">
+            <span class="branch-ico" aria-hidden="true">${esc(b.icon || '')}</span>
+            <div><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div>
+          </li>`));
       const hop = HOPS.find(h => h.after === s.id);
       if (hop && hop.mins > 0) rows.push(
         `<li class="hop"><b>${hop.mins} min</b> ${esc(hop.text)}</li>`);
@@ -374,6 +379,13 @@
         <p class="adm-sub">Pull one of these rather than shaving the detour.</p>
         <ul>${d.levers.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       </div>
+      ${d.shopping ? `<div class="adm">
+        <h3>${esc(d.shopping.title)}</h3>
+        <p class="adm-sub">Coop Västertorp is 151 m from the door. Nothing heavy travels further than that.</p>
+        <table><tbody>${d.shopping.rows.map(([t, x]) =>
+          `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>
+        <p class="adm-sub" style="margin:12px 0 0">${esc(d.shopping.fallback)}</p>
+      </div>` : ''}
       <div class="adm">
         <h3>Still to do</h3>
         <ul>${d.todo.map(x => `<li>${linkify(x)}</li>`).join('')}</ul>

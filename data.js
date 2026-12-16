@@ -8,78 +8,74 @@ const DAY = {
   date:   'Saturday 19 December',
   city:   'Stockholm',
   tagline:'One day, four stops, one of them we are not telling you about yet.',
-  note:   'Dress for standing outside for a while: it is December and part of this is on ice. Shoes you can walk and move in. Nothing you mind carrying all day.'
+  note:   'Eat lunch before you come: the first food we put on is dinner. Dress for standing outside for a while, it is December and part of this is on ice. Shoes you can walk and move in, and nothing you mind carrying all day.'
 };
 
-// kind: meet · eat · ice · mystery · home
+// kind: meet · ice · mystery · home
 // Times are the time you should BE there, not the time you leave the last place.
 const STOPS = [
   {
     id:'meet', short:'T-Centralen', n:1, kind:'meet',
-    time:'11:30', until:'11:45',
+    time:'13:00', until:'13:10',
     title:'T-Centralen',
     where:'Main hall, under the big clock',
     addr:'T-Centralen, Klarabergsgatan, Stockholm',
     lat:59.33189, lng:18.06094,
-    blurb:'Everybody lands here. If your train is late, message the group and go straight to stop 2, we will not be far.',
-    chips:['Metro, bus and all trains', 'Indoors, warm', 'Toilets before we start']
+    blurb:'Everybody lands here. Ten minutes and then we walk, so do not be the person still buying a coffee at ten past.',
+    chips:['Uppsala crew: eat at home, take a train that gets in before 13:00', 'Metro, bus and all trains', 'Toilets before we start']
   },
   {
-    id:'lunch', short:'Lunch', n:2, kind:'eat',
-    time:'11:45', until:'12:45',
-    title:'Lunch in the city',
-    where:'Five minutes from T-Centralen',
-    addr:'Sergels torg, Stockholm',
-    lat:59.33255, lng:18.06361,
-    blurb:'Proper lunch, not a snack. The next few hours do not have a food stop in them, so eat like you mean it.',
-    chips:['About an hour', 'Sitting down', 'Last real food until dinner']
-  },
-  {
-    id:'ice', short:'Skating', n:3, kind:'ice',
-    time:'13:05', until:'14:10',
+    id:'ice', short:'Skating', n:2, kind:'ice',
+    time:'13:20', until:'14:30',
     title:'Ice skating, Kungsträdgården',
     where:'Jussi Björlings allé 10',
     addr:'Jussi Björlings allé 10, 111 47 Stockholm',
     lat:59.33145, lng:18.07165,
-    blurb:'Open air rink in the middle of town. Skates are rented on site, so turn up with warm socks and nothing in your hands. We are on the ice for a solid hour and then we move, so keep an eye on the time.',
-    chips:['Skate rental on site', 'Gloves, hat, warm socks', 'Outdoors, bring a jacket you can skate in', 'We leave at 14:20 sharp']
+    blurb:'Open air rink in the middle of town. Skates are rented on site, so turn up with warm socks and nothing in your hands. Boots on first, so we are actually on the ice by half past and get a full hour.',
+    chips:['Skate rental on site', 'Gloves, hat, warm socks', 'A full hour on the ice', 'We leave at 14:30 sharp']
   },
   {
-    id:'mystery', short:'???', n:4, kind:'mystery',
-    time:'14:20', until:'17:15',
+    id:'mystery', short:'???', n:3, kind:'mystery',
+    time:'14:30', until:'17:15',
     title:'The detour',
     where:'West of the city · we all travel there together',
     addr:null,
     lat:59.35189, lng:17.96677,   // only used to draw the vague area, never shown
     vague:2200,                   // metres: the "somewhere in here" circle
-    blurb:'This is the part we are keeping. You do not need to bring anything, book anything or know anything. Just stay with the group when we leave the rink, because this one has a clock on it and we cannot wait for stragglers.',
-    chips:['Indoors and warm', 'About 45 minutes to get there', 'Sneakers and clothes you can move in', 'Empty pockets: no keys, phone or jewellery on you', 'Nothing to pay, it is handled', 'Done by 17:15']
+    blurb:'This is the part we are keeping. You do not need to bring anything, book anything or know anything. Cars are booked from the rink, so stay with the group when we leave: this one has a clock on it and we cannot wait for stragglers.',
+    chips:['Indoors and warm', 'Cars are booked, about 20 minutes', 'Sneakers and clothes you can move in', 'Empty pockets: no keys, phone or jewellery on you', 'Nothing to pay, it is handled', 'Done by 17:15']
   },
   {
-    id:'dinner', short:'Dinner', n:5, kind:'home',
-    time:'17:55', until:'late',
-    title:'Dinner at home',
-    where:'TODO address',          // fill in once you have it
-    addr:'Stockholm',
-    lat:59.3251, lng:18.0710,      // TODO real coordinates
-    blurb:'Back indoors, shoes off, food on. Stay as long as you like. If you have to leave after the detour instead of coming to dinner, tell Nam in the morning so we can count plates.',
-    chips:['Shoes off', 'Food and drink sorted', 'No end time']
+    id:'dinner', short:'Hotpot', n:4, kind:'home',
+    time:'18:05', until:'late',
+    title:'Hotpot at home',
+    where:'Västertorp · two minutes from the metro',
+    addr:'Västertorp, Stockholm',
+    lat:59.29400, lng:17.96660,   // the station, not the door
+    blurb:'Red line towards Fruängen, get off at Västertorp. Shoes off, pot on, everything cooks at the table so it keeps going as long as people keep eating. The exact door is in the group chat, not on this page.',
+    chips:['Hotpot, so come hungry', 'Shoes off', 'Shopping is handled, bring nothing', 'No end time']
   }
 ];
 
 // The travel between stops, shown as the thin rows in the timeline.
 const HOPS = [
-  { after:'meet',   mins:0,  text:'Walk together from the hall.' },
-  { after:'lunch',  mins:9,  text:'Walk down to Kungsträdgården, about 9 minutes.' },
-  { after:'ice',    mins:45, text:'Public transport across town, roughly 45 minutes with the changes. Stay together.' },
-  { after:'mystery',mins:40, text:'Back in towards town for dinner, about 40 minutes.' }
+  { after:'meet',    mins:10, text:'Walk down to Kungsträdgården together, about 10 minutes.' },
+  { after:'ice',     mins:20, text:'Cars from the rink. Two or three of them, booked in advance. We all leave at once.' },
+  { after:'mystery', mins:45, text:'Public transport back in towards Västertorp, about 45 minutes.' }
+];
+
+// Side branches: things a few people do, running alongside the main plan.
+const BRANCH = [
+  { after:'mystery', icon:'🍲', title:'The hotpot run',
+    text:'Two of us go ahead to Västertorp and do the fresh shopping, so the broth is already on when the rest of you walk in. Volunteer to Nam if you want to be one of them, otherwise do nothing.' }
 ];
 
 const FAQ = [
-  { q:'Do I need to bring anything?', a:'Warm clothes, gloves and a hat for the rink, socks you can skate in, and a card for lunch. That is it. No equipment, no booking, nothing to print.' },
+  { q:'Do I need to bring anything?', a:'Warm clothes, gloves and a hat for the rink, and socks you can skate in. No food, no equipment, no booking, nothing to print.' },
+  { q:'What about lunch?', a:'Eat before you come. We start at 13:00 and the next food is dinner, so turn up fed. The Uppsala crew are eating at home first and taking a train in.' },
   { q:'What should I wear?', a:'Layers, and sneakers or flat shoes you can move in. No heels, no open shoes. You will be outdoors on ice in the middle of the day and indoors later.' },
-  { q:'Can I turn up late?', a:'Yes until 14:00. After that no: the detour has a fixed start and a door that closes, and if you miss the group leaving the rink you cannot join us there.' },
-  { q:'Can I leave early?', a:'Any time before 14:20, or after 17:15. Not in between, you will be somewhere that is hard to leave halfway.' },
-  { q:'What is the detour?', a:'Not telling. It is indoors, it is warm, it is about 45 minutes away, it costs you nothing and you are back by 17:15. You can plan your evening around that.' },
+  { q:'Can I turn up late?', a:'Yes until 14:15, straight to the rink. After that no: the detour has a fixed start and a door that closes, and if you miss the cars leaving at 14:30 you cannot join us there.' },
+  { q:'Can I leave early?', a:'Any time before 14:30, or after 17:15. Not in between, you will be somewhere that is hard to leave halfway.' },
+  { q:'What is the detour?', a:'Not telling. It is indoors, it is warm, it is about 20 minutes away by car, it costs you nothing and you are back by 17:15. You can plan your evening around that.' },
   { q:'Is this a surprise party?', a:'What an odd question.' }
 ];
