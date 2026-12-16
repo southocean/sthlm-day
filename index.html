@@ -25,9 +25,9 @@
 
 <main>
   <section class="hero">
-    <p class="lede" id="heroLede"></p>
     <div class="shape" id="shape" aria-label="The shape of the day"></div>
     <div class="wx" id="wx" hidden></div>
+    <div class="count" id="count" hidden></div>
   </section>
 
   <section class="mapsec">
@@ -36,8 +36,6 @@
       <div class="legend" id="legend"></div>
     </div>
   </section>
-
-  <section id="mine" hidden></section>
 
   <section class="plansec">
     <h2 class="sec">The day</h2>
@@ -54,9 +52,7 @@
 
 <dialog id="who">
   <div class="who-in">
-    <p class="who-kick">First things first</p>
-    <h2>Who are you?</h2>
-    <p class="who-sub">Pick yourself and the page works out your own times, door to door.</p>
+    <h2>Coming from?</h2>
     <div class="who-grid" id="whoGrid"></div>
   </div>
 </dialog>
@@ -85,6 +81,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor-comic-layout.js"></script>
 <script src="data.js"></script>
 <script src="detail.js"></script>
 <script src="admin.enc.js"></script>

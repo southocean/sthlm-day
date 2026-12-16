@@ -1,8 +1,9 @@
 /* Zayn in Stockholm. Vanilla JS + Leaflet, no build step.
-   data.js    the public plan, the people, the transport
-   detail.js  what a tap on ⓘ gets you
+   data.js    the plan and the transport
+   detail.js  comic pages and the few facts worth having
+   vendor-comic-layout.js  the panel layout engine
    admin.enc.js   organisers' gate, opened by a word
-   reveal.enc.js  the detour's real content, opened by the clock at DAY.revealAt */
+   reveal.enc.js  the detour's real content, opened by the countdown */
 (() => {
   'use strict';
   const $  = s => document.querySelector(s);
@@ -15,12 +16,13 @@
   const stops = STOPS.map(s => ({ ...s }));
   const byId  = Object.fromEntries(stops.map(s => [s.id, s]));
   let revealed = false;          // organisers' gate is open
-  let timeRevealed = false;      // the clock has passed DAY.revealAt
+  let timeRevealed = false;      // the countdown ran out and someone pulled the lever
   let revealData = null;
-  let me = null;
+  let from = null;
 
   const hhmm  = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
-  const clock = m => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+  const clock = m => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2,'0')}:${String(((m % 60) + 60) % 60).padStart(2,'0')}`;
+  const revealAtMs = () => new Date(`${DAY.dateISO}T${DAY.revealAt}:00`).getTime();
 
   let toastT;
   const toast = msg => {
@@ -31,26 +33,24 @@
   const gmaps = s => s.addr
     ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.addr) : null;
 
+  const open = () => revealed || timeRevealed;
+
   /* ── the title lockup ───────────────────────────────────────── */
   const lk = $('#lockup');
-  const toggleLockup = () => lk.classList.toggle('done');
   setTimeout(() => lk.classList.add('done'), 1300);
 
-  /* ── who are you ────────────────────────────────────────────── */
-  const ME_KEY = 'sd_me';
-  const loadMe = () => { try { return PEOPLE.find(p => p.id === localStorage.getItem(ME_KEY)) || null; } catch { return null; } };
-  const saveMe = id => { try { localStorage.setItem(ME_KEY, id); } catch {} };
+  /* ── where are you coming from ──────────────────────────────── */
+  const FROM_KEY = 'sd_from';
+  const loadFrom = () => { try { return FROM.find(p => p.id === localStorage.getItem(FROM_KEY)) || null; } catch { return null; } };
 
   function openWho() {
-    $('#whoGrid').innerHTML = PEOPLE.map(p => `
+    $('#whoGrid').innerHTML = FROM.map(p => `
       <button class="whocard" data-who="${esc(p.id)}">
-        <span class="who-emo">${esc(p.emoji)}</span>
-        <b>${esc(p.name)}</b>
-        <span class="who-home">${esc(p.home)}</span>
-      </button>`).join('');
+        <span class="who-emo">${esc(p.emoji)}</span><b>${esc(p.name)}</b></button>`).join('');
     $$('#whoGrid .whocard').forEach(b => b.onclick = () => {
-      me = PEOPLE.find(p => p.id === b.dataset.who);
-      saveMe(me.id); $('#who').close(); renderAll(); toast(`Hej ${me.name}.`);
+      from = FROM.find(p => p.id === b.dataset.who);
+      try { localStorage.setItem(FROM_KEY, from.id); } catch {}
+      $('#who').close(); renderAll(); if (map) { redrawLayers(); fitAll(true); }
     });
     if (!$('#who').open) $('#who').showModal();
   }
@@ -58,18 +58,8 @@
 
   function renderWhoami() {
     const el = $('#whoami');
-    el.hidden = !me;
-    if (me) el.innerHTML = `<span class="wa-emo">${esc(me.emoji)}</span>${esc(me.name)}<span class="wa-sw">change</span>`;
-  }
-
-  function renderMine() {
-    const el = $('#mine');
-    if (!me) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = `
-      <h2 class="sec">Getting there, ${esc(me.name)}</h2>
-      <table class="mine-t"><tbody>${me.getting.map(([t, x]) =>
-        `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`;
+    el.hidden = !from;
+    if (from) el.innerHTML = `<span class="wa-emo">${esc(from.emoji)}</span>${esc(from.name)}<span class="wa-sw">change</span>`;
   }
 
   /* ── weather, one line of it ────────────────────────────────── */
@@ -78,11 +68,10 @@
     c <= 57 ? ['Drizzle', '🌦️'] : c <= 67 ? ['Rain', '🌧️'] : c <= 77 ? ['Snow', '🌨️'] :
     c <= 82 ? ['Showers', '🌧️'] : c <= 86 ? ['Snow showers', '🌨️'] : ['Thunder', '⛈️'];
 
-  // One sentence, derived from the numbers so it moves with the forecast.
   function dressFor(w) {
     const wet = w.precip > 0.2 || (w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 82);
-    if (w.max < -5) return 'Thermals and ear cover.';
-    if (w.max < 0)  return w.snow > 0.5 ? 'Boots with grip.' : 'Hat and gloves weather.';
+    if (w.max < -5) return 'Thermals, cover your ears.';
+    if (w.max < 0)  return w.snow > 0.5 ? 'Boots with grip.' : 'Hat and gloves.';
     if (w.max < 6 && wet) return 'Wet cold. Waterproof on top, gloves.';
     if (w.max < 6)  return 'Dry cold. Gloves.';
     return wet ? 'Mild and wet. Waterproof on top.' : 'Mild for December.';
@@ -120,25 +109,62 @@
     let fast = 0, slow = 0;
     r.legs.forEach(lg => {
       fast += lg.mins; slow += lg.mins;
-      // A half-hourly service is something you plan around, not something you wait
-      // out, so only turn-up-and-go frequencies add worst-case waiting to the total.
+      // A half-hourly service is planned around, not waited out, so only
+      // turn-up-and-go frequencies add worst-case waiting to the total.
       if (lg.mode !== 'walk' && lg.every && lg.every[1] < 20) { fast += 1; slow += lg.every[1]; }
     });
     return { fast, slow };
   }
 
   let routes = [];
-  const rebuildRoutes = () => { routes = (typeof ROUTES !== 'undefined' ? ROUTES : []).map(r => ({ ...r })); };
+  const rebuildRoutes = () => { routes = ROUTES.map(r => ({ ...r, legs: r.legs.map(l => ({ ...l })) })); };
 
-  // The venue stays "there" until something opens it.
-  const place = s => (revealed || timeRevealed) && /^there$/i.test(s) ? (byId.mystery.short || s) : s;
+  // Masked legs keep their endpoints as ? until the reveal, then take the real names.
+  function applyNames() {
+    routes.forEach(r => {
+      if (!r.mask) return;
+      const d = open() ? revealData : null;
+      const names = d && d.legs && d.legs[r.id];
+      if (!names) return;
+      if (d.hidden) {
+        Object.assign(STN, d.hidden.stn);
+        const via = d.hidden.via[r.id];
+        if (via) r.legs.forEach((lg, k) => { if (via[k] && via[k].length) lg.via = via[k]; });
+      }
+      const src = ROUTES.find(x => x.id === r.id);
+      let i = 0;
+      r.legs.forEach((lg, k) => {
+        const o = src.legs[k];
+        lg.from = o.from === '?' ? names[i] : o.from;
+        lg.to   = o.to   === '?' ? names[i + 1] : o.to;
+        i++;
+      });
+    });
+  }
 
   const routeStrip = r => r.legs.filter(l => l.mode !== 'walk').map(lg =>
     `<span class="line sm" style="background:${legCol(lg)}">${esc(lg.line)}</span>`).join('');
 
+  // A departure board built from the headway, anchored on a known minute.
+  // It is a pattern, not SL's timetable, and says so.
+  function board(r) {
+    const b = r.board; if (!b) return '';
+    const start = hhmm(r.leave) + b.walk;
+    const rows = [];
+    for (let k = 0; k < 3; k++) {
+      let dep = Math.ceil((start - b.anchor) / b.every) * b.every + b.anchor + k * b.every;
+      rows.push(`<tr><td>${clock(dep)}</td><td>${clock(dep + b.ride)}</td><td>${clock(dep + b.ride + b.tail)}</td></tr>`);
+    }
+    return `<div class="board">
+      <h3>Line ${esc(b.line)} from ${esc(b.stn)}</h3>
+      <table><thead><tr><th>Departs</th><th>Change</th><th>There</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table>
+      <p class="board-n">Every ${b.every} min on a Saturday. Pattern, not SL's timetable: check the app on the day.</p></div>`;
+  }
+
   function routeBody(r) {
     const t = totals(r);
-    return `<ol class="legs">${r.legs.map(lg => {
+    return `${board(r)}<ol class="legs">${r.legs.map(lg => {
       const m = MODE[lg.mode] || MODE.walk;
       const badge = lg.line ? `<span class="line" style="background:${legCol(lg)}">${esc(lg.line)}</span>`
                             : `<span class="line line-walk">${m.ico}</span>`;
@@ -148,12 +174,11 @@
       if (lg.every) bits.push(lg.every[0] === lg.every[1] ? `every ${lg.every[0]} min`
                                                           : `every ${lg.every[0]} to ${lg.every[1]} min`);
       return `<li class="leg">${badge}<div class="leg-b">
-        <span class="leg-t">${esc(place(lg.from))} <i>to</i> ${esc(place(lg.to))}${lg.dir ? ` <em>· ${esc(lg.dir)}</em>` : ''}</span>
+        <span class="leg-t">${esc(lg.from)} <i>to</i> ${esc(lg.to)}${lg.dir ? ` <em>· ${esc(lg.dir)}</em>` : ''}</span>
         <span class="leg-m">${bits.join(' · ')}</span></div></li>`;
     }).join('')}</ol>
-    <p class="route-sum">${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min door to door${
-      r.leave ? `. Leave ${esc(r.leave)}, there by ${esc(r.arrive)}` : ''}.
-      Frequencies are typical, not a timetable.</p>`;
+    <p class="route-sum">${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min${
+      r.leave ? ` · leave ${esc(r.leave)}, there by ${esc(r.arrive)}` : ''}${r.note ? '. ' + esc(r.note) : ''}</p>`;
   }
 
   function openRoute(id) {
@@ -162,81 +187,114 @@
     $('#sheet').showModal(); $('#sheet').scrollTop = 0;
   }
 
+  const travelRow = (r, label) => {
+    const t = totals(r);
+    return `<li class="travel" data-route="${esc(r.id)}" tabindex="0">
+      <span class="tv-ico" aria-hidden="true">↓</span>
+      <span class="tv-b"><b>${label || esc(r.leave) + ' → ' + esc(r.arrive)}</b>
+        <span>${t.fast} min</span></span>
+      <span class="tv-lines">${routeStrip(r)}</span>
+      </li>`;
+  };
+
   /* ── the shape strip + timeline ─────────────────────────────── */
-  const masked = s => s.kind === 'mystery' && !revealed && !timeRevealed;
+  const masked = s => s.kind === 'mystery' && !open();
 
   function renderShape() {
     $('#shape').innerHTML = stops.map(s => `
-      <span class="sh ${masked(s) ? 'is-mystery' : ''} ${me && !me.attends.includes(s.id) ? 'is-off' : ''}">
+      <span class="sh ${masked(s) ? 'is-mystery' : ''}">
         <i class="dot" style="background:${KIND_COLOR[s.kind]}"></i>
         <b>${esc(s.time)}</b> ${esc(s.short || s.title)}</span>`).join('');
   }
 
   function renderTimeline() {
     const rows = [];
+    const up = routes.find(r => r.id === 'uppsala');
+    if (from && from.id === 'uppsala' && up) rows.push(travelRow(up, 'Uppsala → the rink'));
     stops.forEach(s => {
-      const off = me && !me.attends.includes(s.id);
       rows.push(`
-        <li class="stop k-${s.kind} ${off ? 'off' : ''}" data-focus="${esc(s.id)}" tabindex="0">
+        <li class="stop k-${s.kind}" data-sheet="${esc(s.id)}" tabindex="0">
           ${masked(s) ? '<span class="qmark" aria-hidden="true">?</span>' : ''}
-          ${s.detail ? `<button class="info" data-sheet="${esc(s.id)}" aria-label="More about ${esc(s.title)}">i</button>` : ''}
           <div class="stop-head">
             <span class="num">${s.n}</span>
             <span class="when">${esc(s.time)} <span class="til">to ${esc(s.until)}</span></span>
           </div>
           <h3>${esc(s.title)}</h3>
           <p class="where">${esc(s.where)}</p>
-          <p class="blurb">${esc(s.blurb)}</p>
         </li>`);
       const r = routes.find(x => x.after === s.id);
-      if (r) {
-        const t = totals(r);
-        rows.push(`<li class="travel" data-route="${esc(r.id)}" tabindex="0">
-          <span class="tv-ico" aria-hidden="true">↓</span>
-          <span class="tv-b"><b>${esc(r.leave)} → ${esc(r.arrive)}</b>
-            <span>${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min</span></span>
-          <span class="tv-lines">${routeStrip(r)}</span>
-          <span class="tv-more">i</span></li>`);
-      }
+      if (r) rows.push(travelRow(r));
     });
     $('#tl').innerHTML = rows.join('');
-    const ex = routes.filter(r => r.extra);
-    $('#extras').innerHTML = ex.length ? ex.map(r => `
-      <button class="travel alone" data-route="${esc(r.id)}">
-        <span class="tv-ico" aria-hidden="true">↓</span>
-        <span class="tv-b"><b>${esc(r.title)}</b><span>${totals(r).slow} min</span></span>
-        <span class="tv-lines">${routeStrip(r)}</span>
-        <span class="tv-more">i</span></button>`).join('') : '';
+    $('#extras').innerHTML = routes.filter(r => r.extra)
+      .map(r => `<ul class="tl">${travelRow(r, esc(r.title))}</ul>`).join('');
+  }
+
+  /* ── comic pages ────────────────────────────────────────────── */
+  // The layout engine returns slanted panel quads. Pick a seed that gives a
+  // row-rooted page so it still reads left to right, top to bottom.
+  function pageFor(panels, w, h) {
+    const spec = panels.map(p => ({ aspect: p.aspect || 1, weight: p.weight || 1, box: p.box }));
+    for (let seed = 1; seed < 60; seed++) {
+      const pg = ComicLayout.layout(spec, w, h, { seed, gutter: Math.round(w * .022),
+        slantRows: Math.round(h * .018), slantCols: Math.round(w * .016) });
+      if (pg && String(pg.id)[0] === 'R') return pg;
+    }
+    return ComicLayout.layout(spec, w, h, { seed: 1, gutter: Math.round(w * .022) });
+  }
+
+  function comicHTML(d) {
+    if (!d.panels || !window.ComicLayout) return '';
+    const W = 1000, H = 1240;
+    const pg = pageFor(d.panels, W, H);
+    const frames = [];
+    const cells = d.panels.map((p, i) => {
+      const q = pg[i].q;                                   // corners in % of the page
+      const xs = q.map(c => c[0]), ys = q.map(c => c[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const poly = q.map(c => `${((c[0]-x0)/(x1-x0)*100).toFixed(2)}% ${((c[1]-y0)/(y1-y0)*100).toFixed(2)}%`).join(',');
+      frames.push(`<polygon points="${q.map(c => c[0].toFixed(2) + ',' + c[1].toFixed(2)).join(' ')}"/>`);
+      const bottomLeftY = Math.max(q[0][1], q[1][1]);       // caption clears a slanted top edge
+      return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${x1-x0}%;height:${y1-y0}%;
+          clip-path:polygon(${poly});--d:${i * 460}ms">
+        <img src="${esc(p.img)}" alt="" loading="lazy" style="object-position:${pg[i].pos}">
+        ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/(y1-y0)*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
+        ${p.say ? `<span class="cp-say">${esc(p.say)}</span>` : ''}
+        ${p.sfx ? `<span class="cp-sfx">${esc(p.sfx)}</span>` : ''}
+      </div>`;
+    }).join('');
+    return `<figure class="page" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
+      ${cells}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${frames.join('')}</svg>
+    </figure>`;
   }
 
   /* ── the detail sheet ───────────────────────────────────────── */
   function detailFor(id) {
-    if (id === 'mystery') {
-      if (revealed || timeRevealed) {
-        if (!revealData) revealData = decodeBlob(window.REVEAL_BLOB, 'tunnel');
-        if (revealData) return revealData;
-      }
-      return DETAIL.mystery;
+    if (id === 'mystery' && open()) {
+      if (!revealData) revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
+      if (revealData) return revealData;
     }
     return DETAIL[id];
   }
 
-  // Sound bursts and dialogue are drawn over the art rather than baked into it,
-  // the way the Ma Sói comic pages do it: no image generator ever spells a word right.
-  const overlay = ov => !ov ? '' : `<div class="ovl" aria-hidden="true">${ov.map(o =>
-    `<span class="ov ov-${o.k === 'sfx' ? 'sfx' : 'say'}${o.big ? ' big' : ''}"
-      style="left:${o.x}%;top:${o.y}%;--r:${o.r || 0}deg">${esc(o.t)}</span>`).join('')}</div>`;
+  const checkKey = t => 'sd_ck_' + t.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  function checklist(groups) {
+    let done = {};
+    try { done = JSON.parse(localStorage.getItem('sd_check') || '{}'); } catch {}
+    return groups.map(g => `<div class="ck"><h3 class="sheet-s">${esc(g.h)}</h3>
+      ${g.items.map(it => { const k = checkKey(it); return `<label class="ck-i${done[k] ? ' on' : ''}">
+        <input type="checkbox" data-ck="${esc(k)}"${done[k] ? ' checked' : ''}><span>${esc(it)}</span></label>`; }).join('')}
+      </div>`).join('');
+  }
 
   function openSheet(id) {
     const d = detailFor(id); if (!d) return;
     $('#sheetBody').innerHTML = `
-      ${d.comic ? `<figure class="comic">
-          <img src="${esc(d.comic)}" alt="${esc(d.comicAlt || '')}" loading="lazy"
-               onerror="this.closest('figure').classList.add('missing')">
-          ${overlay(d.ov)}
-        </figure>` : ''}
+      ${comicHTML(d)}
       <h2 class="sheet-h">${esc(d.title)}</h2>
       <p class="sheet-lede">${esc(d.lede)}</p>
+      ${d.check ? checklist(d.check) : ''}
       ${(d.sections || []).map(sec => `
         <h3 class="sheet-s">${esc(sec.h)}</h3>
         <ul class="sheet-l">${sec.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`;
@@ -245,30 +303,67 @@
   }
   $('#sheetX').onclick = () => $('#sheet').close();
   $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').close(); });
+  $('#sheet').addEventListener('change', e => {
+    const cb = e.target.closest('[data-ck]'); if (!cb) return;
+    let done = {}; try { done = JSON.parse(localStorage.getItem('sd_check') || '{}'); } catch {}
+    done[cb.dataset.ck] = cb.checked;
+    try { localStorage.setItem('sd_check', JSON.stringify(done)); } catch {}
+    cb.closest('.ck-i').classList.toggle('on', cb.checked);
+  });
 
-  /* ── the clock reveal ───────────────────────────────────────── */
-  function checkReveal(quiet) {
-    if (timeRevealed || !DAY.revealAt) return;
-    const when = new Date(`${DAY.dateISO}T${DAY.revealAt}:00`);
-    if (isNaN(when) || Date.now() < when.getTime()) return;
-    timeRevealed = true;
-    revealData = decodeBlob(window.REVEAL_BLOB, 'tunnel');
-    const s = byId.mystery;
-    if (revealData && s) {
-      s.title = revealData.title; s.short = revealData.short || revealData.title;
-      if (revealData.stop) Object.assign(s, revealData.stop);
+  /* ── the countdown, and the lever ───────────────────────────── */
+  function renderCount() {
+    const el = $('#count');
+    if (open()) {
+      el.className = 'count done';
+      el.innerHTML = `<b>Stop 2 is ${esc(byId.mystery.short || byId.mystery.title)}</b>
+        <button class="pull" data-sheet="mystery">See it</button>`;
+      return;
     }
-    renderShape(); renderTimeline(); renderLegend();
-    if (map) { redrawLayers(); fitAll(true); }
-    if (!quiet) toast('The detour just gave itself up.');
+    const left = revealAtMs() - Date.now();
+    if (isNaN(left)) { el.hidden = true; return; }
+    el.hidden = false;
+    if (left <= 0) {
+      el.className = 'count ready';
+      el.innerHTML = `<b>It is time.</b><button class="pull" id="pull">Pull the lever</button>`;
+      $('#pull').onclick = doReveal;
+      return;
+    }
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24,
+          m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    el.className = 'count';
+    el.innerHTML = `<span class="ct-k">Stop 2 unlocks in</span>
+      <span class="ct-n">${d ? d + '<i>d</i> ' : ''}${String(h).padStart(2,'0')}<i>h</i>
+        ${String(m).padStart(2,'0')}<i>m</i> ${String(s).padStart(2,'0')}<i>s</i></span>
+      <span class="ct-s">${esc(DAY.date)}, ${esc(DAY.revealAt)}</span>`;
+  }
+
+  function doReveal() {
+    if (timeRevealed) return;
+    revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
+    if (!revealData) { toast('Could not open that.'); return; }
+    timeRevealed = true;
+    const s = byId.mystery;
+    s.title = revealData.title; s.short = revealData.short || revealData.title;
+    if (revealData.stop) Object.assign(s, revealData.stop);
+    applyNames();
+    document.body.classList.add('flash');
+    setTimeout(() => document.body.classList.remove('flash'), 900);
+    renderAll(); redrawLayers(); fitAll(true);
+    setTimeout(() => openSheet('mystery'), 700);
   }
 
   /* ── map ────────────────────────────────────────────────────── */
-  let map, markers = {}, stnMarks = [], line = null, transit = [], spokes = [], anchors = [];
-  // Esri's canvas basemaps: grey, almost no clutter, no key needed. Labels ride on top
-  // as a separate layer so the base stays quiet.
+  let map, markers = {}, stnMarks = [], transit = [];
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
-  const SPREAD_PX = 30;
+
+  // The ? lands somewhere different and wrong every time the page loads, far
+  // from the real place. It is a joke, not a clue, so nobody plans around it.
+  const DECOY = (() => {
+    const a = Math.random() * Math.PI * 2, r = 0.055 + Math.random() * 0.03;
+    return [59.3326 + Math.sin(a) * r, 18.0649 + Math.cos(a) * r * 1.9];
+  })();
+  const pinAt = s => s.lat != null ? [s.lat, s.lng] : DECOY;
 
   function pinIcon(s) {
     const m = masked(s);
@@ -280,20 +375,21 @@
   function drawTransit() {
     transit.forEach(l => map.removeLayer(l)); transit = [];
     stnMarks.forEach(l => map.removeLayer(l)); stnMarks = [];
-    routes.forEach(r => r.legs.forEach(lg => {
-      if (!lg.via || lg.via.length < 2) return;
-      const pts = lg.via.map(k => STN[k]).filter(Boolean);
-      if (pts.length < 2) return;
-      const walk = lg.mode === 'walk';
-      transit.push(L.polyline(pts, { color: legCol(lg), weight: walk ? 2 : 4, opacity: walk ? .8 : .85,
-        dashArray: walk ? '3 6' : null, lineCap:'round', lineJoin:'round' })
-        .addTo(map).bindPopup(`<b>${esc(lg.line ? 'Line ' + lg.line : 'Walk')}</b>${esc(place(lg.from))} to ${esc(place(lg.to))}<br>` +
-          esc(`${lg.mins} min` + (lg.every ? ` · every ${lg.every[0]} to ${lg.every[1]} min` : ''))));
-      if (!walk) pts.slice(1, -1).forEach(p => transit.push(L.circleMarker(p,
-        { radius:3, color:'#0b1020', weight:1.5, fillColor:legCol(lg), fillOpacity:1, interactive:false }).addTo(map)));
-    }));
-    // The stations people actually have to find.
-    (typeof STOPMARK !== 'undefined' ? STOPMARK : []).forEach(({ k, name }) => {
+    routes.forEach(r => {
+      if (r.mask && !open()) return;           // a masked route is not on the map at all
+      if (r.from && (!from || from.id !== r.from)) return;
+      r.legs.forEach(lg => {
+        if (!lg.via || lg.via.length < 2) return;
+        const pts = lg.via.map(k => STN[k]).filter(Boolean);
+        if (pts.length < 2) return;
+        const walk = lg.mode === 'walk';
+        transit.push(L.polyline(pts, { color: legCol(lg), weight: walk ? 2 : 4, opacity: walk ? .8 : .85,
+          dashArray: walk ? '3 6' : null, lineCap:'round', lineJoin:'round' }).addTo(map));
+        if (!walk) pts.slice(1, -1).forEach(p => transit.push(L.circleMarker(p,
+          { radius:3, color:'#0b1020', weight:1.5, fillColor:legCol(lg), fillOpacity:1, interactive:false }).addTo(map)));
+      });
+    });
+    STOPMARK.forEach(({ k, name }) => {
       const p = STN[k]; if (!p) return;
       stnMarks.push(L.marker(p, { icon: L.divIcon({ className:'',
         html:`<span class="stn">${esc(name)}</span>`, iconSize:[0,0], iconAnchor:[0,0] }),
@@ -301,89 +397,48 @@
     });
   }
 
-  function clearSpread() {
-    spokes.forEach(l => map.removeLayer(l)); spokes = [];
-    anchors.forEach(c => map.removeLayer(c)); anchors = [];
-  }
-
-  function spread() {
-    if (!map || !map._loaded) return;
-    clearSpread();
-    const items = stops.map(s => ({ s, p: map.latLngToLayerPoint([s.lat, s.lng]) }));
-    const used = new Set(), groups = [];
-    items.forEach((a, i) => {
-      if (used.has(i)) return;
-      const g = [a]; used.add(i);
-      items.forEach((b, j) => { if (!used.has(j) && a.p.distanceTo(b.p) < SPREAD_PX * 1.6) { g.push(b); used.add(j); } });
-      groups.push(g);
-    });
-    groups.forEach(g => {
-      if (g.length === 1) { markers[g[0].s.id].setLatLng([g[0].s.lat, g[0].s.lng]); return; }
-      const cx = g.reduce((t, x) => t + x.p.x, 0) / g.length, cy = g.reduce((t, x) => t + x.p.y, 0) / g.length;
-      g.forEach((x, k) => {
-        const a = (k / g.length) * Math.PI * 2 - Math.PI / 2;
-        const to = map.layerPointToLatLng(L.point(cx + Math.cos(a) * SPREAD_PX, cy + Math.sin(a) * SPREAD_PX));
-        markers[x.s.id].setLatLng(to);
-        spokes.push(L.polyline([[x.s.lat, x.s.lng], to],
-          { color:'#6f82a6', weight:1, opacity:.75, dashArray:'2 4', interactive:false }).addTo(map));
-        anchors.push(L.circleMarker([x.s.lat, x.s.lng],
-          { radius:2.5, color:'#9fb0d0', weight:1, fillColor:'#9fb0d0', fillOpacity:1, interactive:false }).addTo(map));
-      });
-    });
-  }
-
   function redrawLayers() {
     Object.values(markers).forEach(m => map.removeLayer(m)); markers = {};
-    clearSpread();
-    if (line) { map.removeLayer(line); line = null; }
-    const pts = [];
     stops.forEach(s => {
-      const mk = L.marker([s.lat, s.lng], { icon: pinIcon(s), zIndexOffset: masked(s) ? 400 : 0 }).addTo(map);
+      const mk = L.marker(pinAt(s), { icon: pinIcon(s), zIndexOffset: masked(s) ? 400 : 0 }).addTo(map);
       const link = gmaps(s);
-      mk.bindPopup(`<b>${esc(masked(s) ? '???' : s.title)}</b>${esc(s.time)} to ${esc(s.until)}<br>` +
-        esc(masked(s) ? 'Get to Norra Ulvsunda. We walk the rest together.' : s.where) +
+      mk.bindPopup(`<b>${esc(masked(s) ? '???' : s.title)}</b>` +
+        esc(masked(s) ? 'Not here. Not anywhere near here.' : `${s.time} to ${s.until} · ${s.where}`) +
         (link ? `<br><a href="${link}" target="_blank" rel="noopener" style="color:#7fd8ee">Open in Maps</a>` : ''));
-      markers[s.id] = mk; pts.push([s.lat, s.lng]);
+      markers[s.id] = mk;
     });
-    line = L.polyline(pts, { color:'#49b9d8', weight:2, opacity:.22, dashArray:'2 8', interactive:false }).addTo(map);
-    drawTransit(); spread();
+    drawTransit();
   }
 
   function fitAll(animate) {
-    const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
-    routes.forEach(r => r.legs.forEach(lg => (lg.via || []).forEach(k => STN[k] && b.extend(STN[k]))));
-    map.fitBounds(b, { padding:[36,36], animate: !!animate });
+    const b = L.latLngBounds(stops.map(pinAt));
+    routes.forEach(r => {
+      if ((r.mask && !open()) || (r.from && (!from || from.id !== r.from))) return;
+      r.legs.forEach(lg => (lg.via || []).forEach(k => STN[k] && b.extend(STN[k])));
+    });
+    map.fitBounds(b, { padding:[28,28], animate: !!animate });
   }
 
   function drawMap() {
     map = L.map('map', { scrollWheelZoom:false, zoomControl:true, attributionControl:true })
-      .setView([59.32, 18.02], 12);
+      .setView([59.32, 18.02], 11);
     L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       { attribution:'Esri', maxZoom:16 }).addTo(map);
     L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
       { maxZoom:16, opacity:.75 }).addTo(map);
     redrawLayers(); fitAll(false);
-    map.on('zoomend', spread);
-    addEventListener('resize', () => { map.invalidateSize(); spread(); });
-  }
-
-  function focus(id) {
-    const s = byId[id]; if (!s || !map) return;
-    map.flyTo([s.lat, s.lng], masked(s) ? 13 : 15, { duration:.7 });
-    map.once('moveend', () => { spread(); markers[id] && markers[id].openPopup(); });
-    $('#map').scrollIntoView({ behavior:'smooth', block:'center' });
+    addEventListener('resize', () => map.invalidateSize());
   }
 
   function renderLegend() {
     const seen = new Map();
-    routes.forEach(r => r.legs.forEach(lg => {
-      if (lg.via && lg.via.length > 1 && lg.mode !== 'walk' && !seen.has(lg.line)) seen.set(lg.line, lg);
-    }));
+    routes.forEach(r => {
+      if ((r.mask && !open()) || (r.from && (!from || from.id !== r.from))) return;
+      r.legs.forEach(lg => { if (lg.via && lg.mode !== 'walk' && !seen.has(lg.line)) seen.set(lg.line, lg); });
+    });
     $('#legend').innerHTML = [...seen.values()].map(lg =>
       `<span class="lg"><i class="lgbar" style="background:${legCol(lg)}"></i>${esc(lg.line)}</span>`).join('');
   }
-
-  $('#heroLede').textContent = DAY.tagline;
 
   /* ── snow ───────────────────────────────────────────────────── */
   (function snow() {
@@ -414,21 +469,19 @@
   const GATE_WORD = 'konami';
   const DECOYS = [
     { q:'What time do we leave the rink?', a:['14:30','1430','14.30','2:30','half two'] },
-    { q:'How many of us are coming?',      a:['5','five'] },
     { q:'What is 7 x 8?',                  a:['56','fifty six','fifty-six'] }
   ];
   const WRONG = ['No. And now everyone knows you tried.',
     'Wrong. The detour remains undetoured.',
     'Not it. Have you considered simply attending the party?'];
   const RIGHT = ['Correct! Gold star. Also not the password.',
-    'Right answer, wrong door. Trivia is not security, darling.',
-    'Correct and completely useless. The question was never the question.'];
+    'Right answer, wrong door. Trivia is not security, darling.'];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
   let taps = 0, tapTimer;
   $('#logo').addEventListener('click', e => {
-    toggleLockup();
+    lk.classList.toggle('done');
     if (isAdmin()) { $('#adminZone').scrollIntoView({ behavior:'smooth' }); return; }
     taps++;
     clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 2500);
@@ -494,8 +547,10 @@
     if (!d) { toast('Could not open that.'); return; }
     try { sessionStorage.setItem('sd_admin', '1'); } catch {}
     revealed = true;
-    if (d.truth) Object.assign(byId.mystery, d.truth, { title:d.truth.short });
-    renderShape(); renderTimeline(); renderLegend(); redrawLayers(); fitAll(true);
+    if (!revealData) revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
+    if (d.truth) Object.assign(byId.mystery, d.truth, { title:d.truth.short, short:d.truth.short });
+    applyNames();
+    renderAll(); redrawLayers(); fitAll(true);
     renderAdmin(d);
     if (!quiet) { toast('Unlocked. Keep it shut.');
       setTimeout(() => $('#adminZone').scrollIntoView({ behavior:'smooth' }), 500); }
@@ -514,12 +569,9 @@
       <div class="adm"><h3>Hard deadlines</h3>
         <table><tbody>${d.deadlines.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
       <div class="adm"><h3>If it slips</h3><ul>${d.levers.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      ${d.shopping ? `<div class="adm"><h3>${esc(d.shopping.title)}</h3>
-        <table><tbody>${d.shopping.rows.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>
-        <p class="adm-sub" style="margin:12px 0 0">${esc(d.shopping.fallback)}</p></div>` : ''}
       <div class="adm"><h3>Still to do</h3><ul>${d.todo.map(x => `<li>${linkify(x)}</li>`).join('')}</ul></div>
-      <div class="adm"><h3>Cover story</h3><p class="adm-sub" style="margin:0">${esc(d.cover)}</p>
-        <p class="adm-sub">${esc(d.decoy || '')}</p></div>`;
+      <div class="adm"><h3>Notes</h3><ul>
+        <li>${esc(d.cover)}</li><li>${esc(d.walk || '')}</li><li>${esc(d.decoy || '')}</li></ul></div>`;
     $('#lockBtn').onclick = relock;
   }
 
@@ -533,27 +585,26 @@
       byId.mystery.short = revealData.short || revealData.title;
       if (revealData.stop) Object.assign(byId.mystery, revealData.stop);
     }
+    rebuildRoutes(); applyNames();
     $('#adminZone').hidden = true; $('#adminZone').innerHTML = '';
-    renderShape(); renderTimeline(); renderLegend(); redrawLayers(); fitAll(true);
+    renderAll(); redrawLayers(); fitAll(true);
     toast('Locked.'); scrollTo({ top:0, behavior:'smooth' });
   }
 
   /* ── boot ───────────────────────────────────────────────────── */
-  function renderAll() { renderWhoami(); renderMine(); renderShape(); renderTimeline(); renderLegend(); }
+  function renderAll() { renderWhoami(); renderShape(); renderCount(); renderTimeline(); renderLegend(); }
 
   rebuildRoutes();
-  me = loadMe();
-  renderAll(); drawMap(); loadWeather(); checkReveal(true);
-  if (!me) setTimeout(openWho, 500);
+  from = loadFrom();
+  renderAll(); drawMap(); loadWeather();
+  if (!from) setTimeout(openWho, 450);
   if (isAdmin()) unlock(true);
-  setInterval(() => checkReveal(false), 30000);
+  setInterval(renderCount, 1000);
 
   document.addEventListener('click', e => {
     const sh = e.target.closest('[data-sheet]');
-    if (sh) { e.stopPropagation(); openSheet(sh.dataset.sheet); return; }
+    if (sh) { openSheet(sh.dataset.sheet); return; }
     const rt = e.target.closest('[data-route]');
-    if (rt) { e.stopPropagation(); openRoute(rt.dataset.route); return; }
-    const f = e.target.closest('[data-focus]');
-    if (f && !e.target.closest('a')) focus(f.dataset.focus);
+    if (rt) openRoute(rt.dataset.route);
   });
 })();

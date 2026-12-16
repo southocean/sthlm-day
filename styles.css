@@ -57,7 +57,6 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
   font-style:normal; color:var(--gold);
   text-shadow:0 0 28px rgba(233,184,92,.25);
 }
-.lede{margin:0 0 18px; color:var(--mid); font-size:16.5px; max-width:60ch}
 
 .shape{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px}
 .sh{
@@ -326,8 +325,6 @@ dialog#who h2{margin:0 0 6px; font-size:26px; letter-spacing:-.5px}
 /* ── weather ────────────────────────────── */
 
 /* ── not your stop ──────────────────────── */
-.stop.off{opacity:.45}
-.stop.off:hover{opacity:.8}
 .sh.is-off{opacity:.42}
 
 /* ── the detail sheet ───────────────────── */
@@ -343,16 +340,6 @@ dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
   width:32px; height:32px; border-radius:50%; font-size:20px; line-height:1; cursor:pointer;
   background:rgba(9,13,24,.8); border:1px solid var(--line2); color:var(--ink); backdrop-filter:blur(8px);
 }
-.comic{margin:0 0 4px; background:#0a0f1c; border-bottom:1px solid var(--line)}
-.comic img{display:block; width:100%; height:auto; border-radius:18px 18px 0 0}
-.comic figcaption{display:none}
-.comic.missing img{display:none}
-.comic.missing figcaption{
-  display:block; padding:34px 22px; color:var(--dim); font-size:13px; text-align:center;
-  background:repeating-linear-gradient(45deg,#0d1322,#0d1322 11px,#101829 11px,#101829 22px);
-  border-radius:18px 18px 0 0;
-}
-.comic.missing figcaption::before{content:"Artwork coming · "; color:var(--gold)}
 .sheet-h{margin:18px 22px 6px; font-size:24px; letter-spacing:-.5px}
 .sheet-lede{margin:0 22px 18px; color:var(--mid); font-size:15px}
 .sheet-s{
@@ -376,7 +363,7 @@ dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
 
 /* ── the map band ───────────────────────────────────────────── */
 .mapsec{margin:0 0 22px}
-#map{height:clamp(300px, 46vh, 460px)}
+#map{height:clamp(210px, 30vh, 300px)}
 .stn{
   display:inline-block; transform:translate(-50%,-150%); white-space:nowrap;
   font-size:10.5px; font-weight:700; letter-spacing:.2px; color:#cfe0f5;
@@ -386,14 +373,6 @@ dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
 
 /* ── stop cards: an ⓘ instead of a row of buttons ───────────── */
 .stop{cursor:pointer}
-.info{
-  position:absolute; top:12px; right:12px; width:26px; height:26px; z-index:2;
-  border-radius:50%; border:1px solid var(--line2); background:var(--card2);
-  color:var(--mid); font:italic 700 14px/1 Georgia, serif; cursor:pointer;
-}
-.info:hover{border-color:var(--ice2); color:var(--ice); background:#17233d}
-.stop.k-mystery .info{border-color:#4a3a1c; color:var(--gold)}
-.stop.off{opacity:.45}
 
 /* ── travel between stops, tappable ─────────────────────────── */
 .travel{
@@ -410,44 +389,73 @@ dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
 .tv-b span{font-size:12px; color:var(--dim)}
 .tv-lines{display:flex; gap:4px; flex:none}
 .line.sm{min-width:0; padding:1px 5px; font-size:10.5px}
-.tv-more{
-  flex:none; width:22px; height:22px; border-radius:50%; border:1px solid var(--line2);
-  color:var(--mid); font:italic 700 12px/20px Georgia, serif; text-align:center;
-}
 .route-sum{margin:12px 0 0; font-size:12.5px; color:var(--dim)}
 
 /* ── your own times ─────────────────────────────────────────── */
-.mine-t{width:100%; border-collapse:collapse; font-size:14px}
-.mine-t td{padding:6px 0; border-top:1px solid var(--line); vertical-align:top}
-.mine-t tr:first-child td{border-top:0}
-.mine-t td:first-child{
-  width:58px; color:var(--ice); font-weight:650; font-variant-numeric:tabular-nums;
-}
 
 /* ── comic panels: sound and dialogue drawn on top ──────────── */
-.comic{position:relative; margin:0 0 16px; border-radius:12px; overflow:hidden}
-.comic img{display:block; width:100%; height:auto}
-.comic.missing img{display:none}
-.comic.missing{height:160px; background:repeating-linear-gradient(45deg,#121a2e,#121a2e 8px,#16203a 8px,#16203a 16px)}
-.ovl{position:absolute; inset:0; pointer-events:none}
-.ov{
-  position:absolute; transform:translate(-50%,-50%) rotate(var(--r));
-  white-space:nowrap; font-weight:900; letter-spacing:.5px;
+
+/* ── the countdown ──────────────────────────────────────────── */
+.count{
+  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  margin:0 0 16px; padding:10px 13px; border-radius:11px;
+  border:1px solid #4a3a1c; background:linear-gradient(180deg,#191307,#120f08);
 }
-.ov-sfx{
-  font-family:"Arial Black", Impact, system-ui, sans-serif; font-size:clamp(11px,2.9vw,19px);
-  color:#fff34d; -webkit-text-stroke:2px #11131f; paint-order:stroke fill;
-  text-shadow:2px 3px 0 #11131f, 0 0 14px rgba(255,200,40,.45);
+.ct-k{font-size:11px; letter-spacing:1.3px; text-transform:uppercase; color:#b79243; font-weight:800}
+.ct-n{font-size:19px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; letter-spacing:.5px}
+.ct-n i{font-style:normal; font-size:12px; font-weight:600; opacity:.65; margin-left:1px}
+.ct-s{font-size:12px; color:var(--dim)}
+.count.ready{border-color:var(--gold); animation:thrum 1.6s ease-in-out infinite}
+.count.ready b, .count.done b{color:var(--gold); font-size:15px}
+.count.done{border-color:#2b6f4a; background:linear-gradient(180deg,#0c1a12,#0a1410)}
+.count.done b{color:#6fd79b}
+@keyframes thrum{50%{box-shadow:0 0 0 3px rgba(233,184,92,.14)}}
+.pull{
+  margin-left:auto; padding:7px 14px; border-radius:9px; cursor:pointer;
+  border:1px solid var(--gold); background:var(--gold); color:#1d1300;
+  font:800 13px/1 inherit; letter-spacing:.3px;
 }
-.ov-sfx.big{font-size:clamp(14px,4.1vw,27px); color:#ffd23f}
-.ov-say{
-  font-family:"Comic Sans MS", "Segoe UI", system-ui, sans-serif;
-  font-size:clamp(8.5px,1.9vw,12.5px); font-weight:800; color:#14192a;
-  background:#fdfdf7; border:1.5px solid #11131f; border-radius:11px;
-  padding:3px 8px; box-shadow:1px 2px 0 #11131f;
+.pull:hover{filter:brightness(1.08)}
+.count.done .pull{border-color:#2b6f4a; background:transparent; color:#6fd79b}
+body.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#2a2008}100%{background:var(--bg)}}
+
+/* ── comic page: slanted panels, revealed in reading order ──── */
+.page{position:relative; width:100%; margin:0 0 18px; background:#0d1424; border-radius:12px; overflow:hidden}
+.page svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.page svg polygon{fill:none; stroke:#0b0e18; stroke-width:5; vector-effect:non-scaling-stroke; stroke-linejoin:round}
+.cp{position:absolute; overflow:hidden; opacity:0; animation:pop .5s cubic-bezier(.2,1.3,.4,1) var(--d) forwards}
+.cp img{width:100%; height:100%; object-fit:cover; display:block}
+@keyframes pop{from{opacity:0; transform:scale(.86) rotate(-1.5deg)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .cp{opacity:1; animation:none} }
+.cp-cap{
+  position:absolute; left:9%; right:9%; padding:5px 8px;
+  background:#fff6c9; border:2px solid #11131f; box-shadow:3px 3px 0 #11131f;
+  color:#14192a; font:700 clamp(7.5px,1.55vw,11px)/1.3 "Segoe UI", system-ui, sans-serif;
 }
-.ov-say::after{
-  content:''; position:absolute; left:16px; bottom:-7px; width:0; height:0;
-  border:6px solid transparent; border-top-color:#fdfdf7;
-  filter:drop-shadow(1px 2px 0 #11131f);
+.cp-say{
+  position:absolute; left:8%; bottom:12%; max-width:72%; padding:3px 8px; border-radius:11px;
+  background:#fdfdf7; border:2px solid #11131f; box-shadow:2px 2px 0 #11131f;
+  color:#14192a; font:800 clamp(7.5px,1.6vw,11.5px)/1.25 "Segoe UI", system-ui, sans-serif;
 }
+.cp-sfx{
+  position:absolute; right:7%; top:14%; transform:rotate(-13deg);
+  color:#ffd23f; -webkit-text-stroke:2.5px #11131f; paint-order:stroke fill;
+  font:900 clamp(13px,3.4vw,27px)/1 "Arial Black", Impact, sans-serif; letter-spacing:.5px;
+  text-shadow:3px 4px 0 #11131f;
+}
+
+/* ── departure board ────────────────────────────────────────── */
+.board{margin:0 0 14px; padding:11px 13px; border:1px solid var(--line2); border-radius:11px; background:var(--card2)}
+.board h3{margin:0 0 8px; font-size:13px; font-weight:700}
+.board table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+.board th{text-align:left; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--dim); font-weight:700; padding-bottom:4px}
+.board td{font-size:14px; padding:4px 0; border-top:1px solid var(--line); color:var(--ink)}
+.board tr:first-child td{font-weight:700; color:var(--ice)}
+.board-n{margin:8px 0 0; font-size:11.5px; color:var(--dim)}
+
+/* ── checklist ──────────────────────────────────────────────── */
+.ck{margin:0 0 14px; padding:0 2px}
+.ck-i{display:flex; gap:9px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--line); cursor:pointer; font-size:14px}
+.ck-i input{margin:1px 0 0; width:17px; height:17px; accent-color:var(--ice2); flex:none}
+.ck-i.on span{text-decoration:line-through; color:var(--dim)}

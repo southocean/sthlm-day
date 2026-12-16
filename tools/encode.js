@@ -17,4 +17,4 @@ const enc = (src, keyStr, outFile, globalName) => {
   console.log(outFile, 'written,', buf.length, 'bytes');
 };
 enc('secret.json', 'konami', 'admin.enc.js',  'ADMIN_BLOB');
-enc('reveal.json', 'tunnel', 'reveal.enc.js', 'REVEAL_BLOB');
+enc('reveal.json', 'lever', 'reveal.enc.js', 'REVEAL_BLOB');

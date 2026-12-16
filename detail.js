@@ -1,64 +1,60 @@
-// Comic panels plus the little that actually needs saying.
-// ov = overlays burned onto the 2x2 art at runtime, Ma Sói style: sound bursts
-// and one-line dialogue, drawn as DOM so nothing comes out as garbled AI text.
-// x / y are percentages of the picture. Quadrants: 6-45 / 55-94 and 5-46 / 54-95.
+// Comic pages plus the little that actually needs saying.
+// Panels are laid out by vendor-comic-layout.js: slanted shared cut lines, a
+// different page shape per seed, each panel cropped around its subject box.
+// cap = caption box, sfx = starburst, say = speech bubble. Panels reveal in order.
 const DETAIL = {
   ice: {
     title:'Skating',
-    comic:'art/c-ice.webp',
-    comicAlt:'Four panels: wobbling, a spectacular fall, helpless laughter, then actually skating.',
-    ov:[
-      { k:'sfx', t:'WOBBLE', x:26, y:13, r:-8 },
-      { k:'say', t:'Done this before', x:24,  y:40 },
-      { k:'sfx', t:'WHUMP!', x:74, y:30, r:11, big:1 },
-      { k:'say', t:'HA', x:58, y:9 },
-      { k:'sfx', t:'HAHAHA', x:26, y:60, r:-5 },
-      { k:'sfx', t:'SWISH', x:76, y:86, r:7 }
+    lede:'Free with your own skates. Rental 100 kr an hour, 50 kr up to 19.',
+    panels:[
+      { img:'art/p-ice1.webp', sfx:'WOBBLE', say:'Done this before' },
+      { img:'art/p-ice2.webp', sfx:'WHUMP!', weight:1.3 },
+      { img:'art/p-ice3.webp', sfx:'HAHAHA' },
+      { img:'art/p-ice4.webp', sfx:'SWISH', weight:1.7, cap:'Twenty minutes later' }
     ],
-    lede:'Rental on site, from skate size 28 up.',
+    alt:'Four panels: wobbling, a fall, helpless laughter, then actually skating.',
     sections:[
+      { h:'Numbers', list:[
+        'Rental 100 kr, 50 kr up to and including 19. Sharpening 150 kr.',
+        'Rental Sat 10:00 to 20:00, ice until 21:00. Helmets lent out, required under 18.',
+        'Busiest roughly 13:00 to 17:00 at weekends, which is when we are there. The rental queue is the bottleneck, not the ice.'
+      ]},
       { h:'Two things that are not obvious', list:[
-        'Lace the ankle tight and the toes loose. Nearly every beginner does the opposite and then blames the ice.',
-        'Fall forward onto your knees and hands. Backwards is how you meet the back of your own head.'
+        'Ankle tight, toes loose. Most beginners do the reverse and blame the ice.',
+        'Fall forwards onto knees and hands.'
       ]}
     ]
   },
 
   dinner: {
     title:'Hotpot',
-    comic:'art/c-hotpot.webp',
-    comicAlt:'Four panels: the pot comes to the boil, chopsticks converge, one slice is stolen, everyone eats.',
-    ov:[
-      { k:'sfx', t:'GLUB GLUB', x:26, y:11, r:-4 },
-      { k:'sfx', t:'CLACK!', x:74, y:16, r:6, big:1 },
-      { k:'say', t:'That one is mine', x:66, y:38 },
-      { k:'sfx', t:'YOINK!', x:24, y:58, r:-10, big:1 },
-      { k:'say', t:'Betrayal', x:24, y:88 },
-      { k:'sfx', t:'SLRRP', x:76, y:88, r:5 }
+    lede:'Chicken and beef, split broth.',
+    panels:[
+      { img:'art/p-hp1.webp', sfx:'GLUB GLUB', cap:'Ahead · soup base · shabu beef · chicken thigh · fish balls · tofu puffs · dumplings · sesame paste · chilli oil' },
+      { img:'art/p-hp2.webp', sfx:'CLACK!', weight:1.3 },
+      { img:'art/p-hp3.webp', sfx:'YOINK!', say:'Mine' },
+      { img:'art/p-hp4.webp', sfx:'SLRRP', weight:1.7, cap:'On the day at Coop · napa · enoki · shiitake · spring onion · coriander · noodles · eggs · drinks' }
     ],
-    lede:'Chicken and beef. Shopping is handled, come empty handed.',
-    sections:[
-      { h:'The list, for whoever is buying', list:[
-        'Ahead, Asian supermarket: soup base, shabu beef, chicken thigh, fish balls, tofu puffs, dumplings, sesame paste, chilli oil.',
-        'On the day, Coop Västertorp, 150 m from the door: napa, enoki, shiitake, spring onion, coriander, noodles, eggs, drinks.'
-      ]}
+    alt:'Four panels: the pot boils, chopsticks converge, a slice is stolen, everyone eats.',
+    check:[
+      { h:'Asian supermarket, ahead of the day',
+        items:['Soup base, split pot','Shabu beef, sliced','Chicken thigh, sliced','Fish balls','Tofu puffs','Dumplings','Sesame paste','Chilli oil'] },
+      { h:'Coop Västertorp, 150 m from the door',
+        items:['Napa cabbage','Enoki','Shiitake','Spring onion','Coriander','Noodles','Eggs','Drinks'] }
     ]
   },
 
-  // Pre-reveal. reveal.enc.js replaces this whole object at 15:45.
+  // Pre-reveal. reveal.enc.js replaces this whole object when the countdown runs out.
   mystery: {
     title:'???',
-    comic:'art/c-detour-a.webp',
-    comicAlt:'Four panels: a beanie pulled down over someone’s eyes, a march to the tram, and an arrival somewhere unmarked.',
-    ov:[
-      { k:'sfx', t:'YOINK!', x:26, y:12, r:-9, big:1 },
-      { k:'say', t:'Guys', x:24, y:40 },
-      { k:'sfx', t:'HUP HUP', x:74, y:14, r:5 },
-      { k:'say', t:'Walk', x:66, y:40 },
-      { k:'sfx', t:'DING DING', x:26, y:60, r:-4 },
-      { k:'say', t:'Still nothing?', x:66, y:88 }
+    lede:'Clothes you can move in.',
+    panels:[
+      { img:'art/p-da1.webp', sfx:'YOINK!', say:'Guys' },
+      { img:'art/p-da2.webp', sfx:'HUP HUP', weight:1.3 },
+      { img:'art/p-da3.webp', sfx:'DING DING' },
+      { img:'art/p-da4.webp', sfx:'…', weight:1.7, cap:'Still not telling you' }
     ],
-    lede:'Clothes you can move in. Nothing loose in your pockets.',
+    alt:'Four panels: a beanie pulled down over someone’s eyes, a march to the tram, an arrival somewhere unmarked.',
     sections:[]
   }
 };
