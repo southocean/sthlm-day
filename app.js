@@ -1,6 +1,6 @@
 /* Zayn in Stockholm. Vanilla JS + Leaflet, no build step.
    data.js    the public plan, the people, the transport
-   detail.js  what you get when you tap an activity
+   detail.js  what a tap on ⓘ gets you
    admin.enc.js   organisers' gate, opened by a word
    reveal.enc.js  the detour's real content, opened by the clock at DAY.revealAt */
 (() => {
@@ -11,7 +11,6 @@
     ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
 
   const KIND_COLOR = { ice:'#bfe9f6', mystery:'#e9b85c', home:'#f08a5d' };
-  const KIND_LABEL = { ice:'On the ice', mystery:'Not telling', home:'Dinner' };
 
   const stops = STOPS.map(s => ({ ...s }));
   const byId  = Object.fromEntries(stops.map(s => [s.id, s]));
@@ -48,7 +47,6 @@
         <span class="who-emo">${esc(p.emoji)}</span>
         <b>${esc(p.name)}</b>
         <span class="who-home">${esc(p.home)}</span>
-        <span class="who-tag">${esc(p.tag)}</span>
       </button>`).join('');
     $$('#whoGrid .whocard').forEach(b => b.onclick = () => {
       me = PEOPLE.find(p => p.id === b.dataset.who);
@@ -68,44 +66,26 @@
     const el = $('#mine');
     if (!me) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    const skipping = stops.filter(s => !me.attends.includes(s.id));
     el.innerHTML = `
-      <h2 class="sec">Your day, ${esc(me.name)}</h2>
-      <div class="mine">
-        <div class="mine-head"><span class="mine-emo">${esc(me.emoji)}</span>
-          <div><b>From ${esc(me.home)}</b><span>${esc(me.tag)}</span></div></div>
-        <table class="mine-t"><tbody>${me.getting.map(([t, x]) =>
-          `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}
-          ${me.after ? `<tr><td>${esc(me.after[0])}</td><td>${esc(me.after[1])}</td></tr>` : ''}
-        </tbody></table>
-        ${me.note ? `<p class="mine-n">${esc(me.note)}</p>` : ''}
-        ${skipping.length ? `<p class="mine-n">You are not on: ${esc(skipping.map(s => s.short).join(', '))}. Those are dimmed below.</p>` : ''}
-      </div>`;
+      <h2 class="sec">Getting there, ${esc(me.name)}</h2>
+      <table class="mine-t"><tbody>${me.getting.map(([t, x]) =>
+        `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`;
   }
 
-  /* ── weather ────────────────────────────────────────────────── */
+  /* ── weather, one line of it ────────────────────────────────── */
   const WMO = c =>
     c === 0 ? ['Clear', '☀️'] : c <= 3 ? ['Cloudy', '⛅'] : c <= 48 ? ['Fog', '🌫️'] :
     c <= 57 ? ['Drizzle', '🌦️'] : c <= 67 ? ['Rain', '🌧️'] : c <= 77 ? ['Snow', '🌨️'] :
     c <= 82 ? ['Showers', '🌧️'] : c <= 86 ? ['Snow showers', '🌨️'] : ['Thunder', '⛈️'];
 
-  // The advice is derived from the numbers, so it changes if the forecast does.
+  // One sentence, derived from the numbers so it moves with the forecast.
   function dressFor(w) {
-    const out = [];
     const wet = w.precip > 0.2 || (w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 82);
-    if (w.max < -5)      out.push('Hard cold. Thermal layer under everything, and cover your ears.');
-    else if (w.max < 0)  out.push('Proper winter. Hat, gloves, a coat you can skate in.');
-    else if (w.max < 6 && wet) out.push('Wet cold, which is the nastiest kind. Above zero does not mean mild once you are damp and standing still.');
-    else if (w.max < 6)  out.push('Cold but dry. Normal winter coat, hat, gloves.');
-    else                 out.push('Mild for December. You will still get cold standing on ice.');
-    if (wet) out.push('Take something waterproof on top. A wet coat on an outdoor rink for an hour is miserable.');
-    if (w.snow > 0.5) out.push('Snow forecast. Boots with grip for the walk, not trainers.');
-    if (w.wind >= 25) out.push(`Windy, ${Math.round(w.wind)} km/h. It will feel several degrees colder than it says.`);
-    else if (w.wind >= 15) out.push(`Breezy, ${Math.round(w.wind)} km/h, so dress for colder than the number.`);
-    out.push('Gloves are the one thing people forget and the one thing you cannot skate without.');
-    out.push('Thin warm socks, not thick ones. Thick socks make the boot loose and the loose boot is what hurts.');
-    out.push('For later: sneakers and clothes you can move in, and nothing in your pockets.');
-    return out;
+    if (w.max < -5) return 'Thermals and ear cover.';
+    if (w.max < 0)  return w.snow > 0.5 ? 'Boots with grip.' : 'Hat and gloves weather.';
+    if (w.max < 6 && wet) return 'Wet cold. Waterproof on top, gloves.';
+    if (w.max < 6)  return 'Dry cold. Gloves.';
+    return wet ? 'Mild and wet. Waterproof on top.' : 'Mild for December.';
   }
 
   async function loadWeather() {
@@ -121,25 +101,13 @@
         precip: d.precipitation_sum[0], snow: d.snowfall_sum[0], wind: d.wind_speed_10m_max[0]
       };
     } catch {}
-    el.hidden = false;
-    if (!w) {
-      el.innerHTML = `<div class="wx-head"><div class="wx-t"><b>How to dress</b></div></div>
-        <ul class="wx-list"><li>Could not reach the forecast. Assume December: hat, gloves, a coat you can skate in, thin warm socks.</li>
-        <li>For later: sneakers and clothes you can move in, and nothing in your pockets.</li></ul>`;
-      return;
-    }
+    if (!w) return;
     const [label, ico] = WMO(w.code);
-    el.innerHTML = `
-      <div class="wx-head">
-        <span class="wx-ico">${ico}</span>
-        <div class="wx-t"><b>${esc(label)} in Stockholm</b><span>${esc(DAY.date)}</span></div>
-        <div class="wx-nums">
-          <span class="wx-deg">${Math.round(w.min)}&deg; to ${Math.round(w.max)}&deg;</span>
-          <span class="wx-sub">${w.precip > 0 ? Math.round(w.precip * 10) / 10 + ' mm · ' : ''}${Math.round(w.wind)} km/h</span>
-        </div>
-      </div>
-      <ul class="wx-list">${dressFor(w).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="wx-src">Live forecast, Open-Meteo. It keeps updating until the day.</p>`;
+    el.hidden = false;
+    el.innerHTML = `<span class="wx-ico">${ico}</span>
+      <b>${Math.round(w.min)}&deg; to ${Math.round(w.max)}&deg;</b>
+      <span class="wx-mid">${esc(label.toLowerCase())} · ${Math.round(w.wind)} km/h</span>
+      <span class="wx-tip">${esc(dressFor(w))}</span>`;
   }
 
   /* ── transport ──────────────────────────────────────────────── */
@@ -152,43 +120,46 @@
     let fast = 0, slow = 0;
     r.legs.forEach(lg => {
       fast += lg.mins; slow += lg.mins;
+      // A half-hourly service is something you plan around, not something you wait
+      // out, so only turn-up-and-go frequencies add worst-case waiting to the total.
       if (lg.mode !== 'walk' && lg.every && lg.every[1] < 20) { fast += 1; slow += lg.every[1]; }
     });
     return { fast, slow };
   }
 
   let routes = [];
-  const rebuildRoutes = extra => { routes = (typeof ROUTES !== 'undefined' ? ROUTES : []).concat(extra || []); };
+  const rebuildRoutes = () => { routes = (typeof ROUTES !== 'undefined' ? ROUTES : []).map(r => ({ ...r })); };
 
-  function routeCard(r) {
-    const t = totals(r), first = r.legs[0], last = r.legs[r.legs.length - 1];
-    const g = 'https://www.google.com/maps/dir/?api=1&travelmode=transit' +
-      '&origin=' + encodeURIComponent((first.from || '') + ', Stockholm') +
-      '&destination=' + encodeURIComponent((last.to || '') + ', Stockholm');
-    const leaveBy = r.beBy ? `<div class="leaveby">
-        <span class="lb-k">Leave by</span><b>${clock(hhmm(r.beBy) - t.slow)}</b>
-        <span class="lb-n">to be at ${esc(r.beByLabel || r.to)} by ${esc(r.beBy)} even if you miss every connection.
-          Catch them all and ${clock(hhmm(r.beBy) - t.fast)} is enough.</span></div>` : '';
-    return `<div class="route" data-route="${esc(r.id)}">
-      <div class="route-head"><b>${esc(r.title)}</b>
-        <span class="route-tot">${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min</span></div>
-      <ol class="legs">${r.legs.map(lg => {
-        const m = MODE[lg.mode] || MODE.walk;
-        const badge = lg.line ? `<span class="line" style="background:${legCol(lg)}">${esc(lg.line)}</span>`
-                              : `<span class="line line-walk">${m.ico}</span>`;
-        const bits = [];
-        if (lg.stops) bits.push(`${lg.stops} stops`);
-        bits.push(`${lg.mins} min`);
-        if (lg.every) bits.push(lg.every[0] === lg.every[1] ? `every ${lg.every[0]} min`
-                                                            : `every ${lg.every[0]} to ${lg.every[1]} min`);
-        return `<li class="leg">${badge}<div class="leg-b">
-          <span class="leg-t">${esc(lg.from)} <i>to</i> ${esc(lg.to)}${lg.dir ? ` <em>· ${esc(lg.dir)}</em>` : ''}</span>
-          <span class="leg-m">${bits.join(' · ')}</span>
-          ${lg.note ? `<span class="leg-n">${esc(lg.note)}</span>` : ''}</div></li>`;
-      }).join('')}</ol>${leaveBy}
-      <div class="route-foot"><a class="act" href="${g}" target="_blank" rel="noopener">Live times in Maps</a>
-        <span class="route-warn">Frequencies are typical, not a timetable. Check the SL app on the day.</span></div>
-    </div>`;
+  // The venue stays "there" until something opens it.
+  const place = s => (revealed || timeRevealed) && /^there$/i.test(s) ? (byId.mystery.short || s) : s;
+
+  const routeStrip = r => r.legs.filter(l => l.mode !== 'walk').map(lg =>
+    `<span class="line sm" style="background:${legCol(lg)}">${esc(lg.line)}</span>`).join('');
+
+  function routeBody(r) {
+    const t = totals(r);
+    return `<ol class="legs">${r.legs.map(lg => {
+      const m = MODE[lg.mode] || MODE.walk;
+      const badge = lg.line ? `<span class="line" style="background:${legCol(lg)}">${esc(lg.line)}</span>`
+                            : `<span class="line line-walk">${m.ico}</span>`;
+      const bits = [];
+      if (lg.stops) bits.push(`${lg.stops} stops`);
+      bits.push(`${lg.mins} min`);
+      if (lg.every) bits.push(lg.every[0] === lg.every[1] ? `every ${lg.every[0]} min`
+                                                          : `every ${lg.every[0]} to ${lg.every[1]} min`);
+      return `<li class="leg">${badge}<div class="leg-b">
+        <span class="leg-t">${esc(place(lg.from))} <i>to</i> ${esc(place(lg.to))}${lg.dir ? ` <em>· ${esc(lg.dir)}</em>` : ''}</span>
+        <span class="leg-m">${bits.join(' · ')}</span></div></li>`;
+    }).join('')}</ol>
+    <p class="route-sum">${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min door to door${
+      r.leave ? `. Leave ${esc(r.leave)}, there by ${esc(r.arrive)}` : ''}.
+      Frequencies are typical, not a timetable.</p>`;
+  }
+
+  function openRoute(id) {
+    const r = routes.find(x => x.id === id); if (!r) return;
+    $('#sheetBody').innerHTML = `<h2 class="sheet-h">${esc(r.title)}</h2>${routeBody(r)}`;
+    $('#sheet').showModal(); $('#sheet').scrollTop = 0;
   }
 
   /* ── the shape strip + timeline ─────────────────────────────── */
@@ -205,13 +176,10 @@
     const rows = [];
     stops.forEach(s => {
       const off = me && !me.attends.includes(s.id);
-      const map = gmaps(s);
       rows.push(`
-        <li class="stop k-${s.kind} ${revealed && s.kind === 'mystery' ? 'revealed' : ''} ${off ? 'off' : ''}"
-            data-id="${esc(s.id)}" tabindex="0">
+        <li class="stop k-${s.kind} ${off ? 'off' : ''}" data-focus="${esc(s.id)}" tabindex="0">
           ${masked(s) ? '<span class="qmark" aria-hidden="true">?</span>' : ''}
-          ${revealed && s.kind === 'mystery' ? '<span class="reveal-tag">unlocked</span><br>' : ''}
-          ${off ? '<span class="off-tag">not your stop</span><br>' : ''}
+          ${s.detail ? `<button class="info" data-sheet="${esc(s.id)}" aria-label="More about ${esc(s.title)}">i</button>` : ''}
           <div class="stop-head">
             <span class="num">${s.n}</span>
             <span class="when">${esc(s.time)} <span class="til">to ${esc(s.until)}</span></span>
@@ -219,26 +187,26 @@
           <h3>${esc(s.title)}</h3>
           <p class="where">${esc(s.where)}</p>
           <p class="blurb">${esc(s.blurb)}</p>
-          <div class="chips">${(s.chips || []).map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-          <div class="acts">
-            ${s.detail ? `<button class="act act-go" data-sheet="${esc(s.id)}">Open ${esc(s.short)}</button>` : ''}
-            <button class="act" data-focus="${esc(s.id)}">Show on map</button>
-            ${map ? `<a class="act" href="${map}" target="_blank" rel="noopener">Open in Maps</a>` : ''}
-          </div>
         </li>`);
-      (typeof BRANCH !== 'undefined' ? BRANCH : []).filter(b => b.after === s.id).forEach(b =>
-        rows.push(`<li class="branch"><span class="branch-ico" aria-hidden="true">${esc(b.icon || '')}</span>
-          <div><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div></li>`));
       const r = routes.find(x => x.after === s.id);
-      if (r) rows.push(`<li class="rwrap">${routeCard(r)}</li>`);
-      else {
-        const hop = HOPS.find(h => h.after === s.id);
-        if (hop && hop.mins > 0) rows.push(`<li class="hop"><b>${hop.mins} min</b> ${esc(hop.text)}</li>`);
+      if (r) {
+        const t = totals(r);
+        rows.push(`<li class="travel" data-route="${esc(r.id)}" tabindex="0">
+          <span class="tv-ico" aria-hidden="true">↓</span>
+          <span class="tv-b"><b>${esc(r.leave)} → ${esc(r.arrive)}</b>
+            <span>${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min</span></span>
+          <span class="tv-lines">${routeStrip(r)}</span>
+          <span class="tv-more">i</span></li>`);
       }
     });
     $('#tl').innerHTML = rows.join('');
     const ex = routes.filter(r => r.extra);
-    $('#extras').innerHTML = ex.length ? `<h2 class="sec">Getting around</h2>${ex.map(routeCard).join('')}` : '';
+    $('#extras').innerHTML = ex.length ? ex.map(r => `
+      <button class="travel alone" data-route="${esc(r.id)}">
+        <span class="tv-ico" aria-hidden="true">↓</span>
+        <span class="tv-b"><b>${esc(r.title)}</b><span>${totals(r).slow} min</span></span>
+        <span class="tv-lines">${routeStrip(r)}</span>
+        <span class="tv-more">i</span></button>`).join('') : '';
   }
 
   /* ── the detail sheet ───────────────────────────────────────── */
@@ -253,13 +221,19 @@
     return DETAIL[id];
   }
 
+  // Sound bursts and dialogue are drawn over the art rather than baked into it,
+  // the way the Ma Sói comic pages do it: no image generator ever spells a word right.
+  const overlay = ov => !ov ? '' : `<div class="ovl" aria-hidden="true">${ov.map(o =>
+    `<span class="ov ov-${o.k === 'sfx' ? 'sfx' : 'say'}${o.big ? ' big' : ''}"
+      style="left:${o.x}%;top:${o.y}%;--r:${o.r || 0}deg">${esc(o.t)}</span>`).join('')}</div>`;
+
   function openSheet(id) {
     const d = detailFor(id); if (!d) return;
     $('#sheetBody').innerHTML = `
       ${d.comic ? `<figure class="comic">
           <img src="${esc(d.comic)}" alt="${esc(d.comicAlt || '')}" loading="lazy"
                onerror="this.closest('figure').classList.add('missing')">
-          <figcaption>${esc(d.comicAlt || '')}</figcaption>
+          ${overlay(d.ov)}
         </figure>` : ''}
       <h2 class="sheet-h">${esc(d.title)}</h2>
       <p class="sheet-lede">${esc(d.lede)}</p>
@@ -281,18 +255,19 @@
     revealData = decodeBlob(window.REVEAL_BLOB, 'tunnel');
     const s = byId.mystery;
     if (revealData && s) {
-      s.title = revealData.title; s.short = revealData.title;
+      s.title = revealData.title; s.short = revealData.short || revealData.title;
       if (revealData.stop) Object.assign(s, revealData.stop);
     }
     renderShape(); renderTimeline(); renderLegend();
-    if (map) redrawLayers();
+    if (map) { redrawLayers(); fitAll(true); }
     if (!quiet) toast('The detour just gave itself up.');
   }
 
   /* ── map ────────────────────────────────────────────────────── */
-  let map, markers = {}, vagueCircle = null, line = null, transit = [], spokes = [], anchors = [];
-  const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  const TILE_ATTR = '&copy; OpenStreetMap contributors';
+  let map, markers = {}, stnMarks = [], line = null, transit = [], spokes = [], anchors = [];
+  // Esri's canvas basemaps: grey, almost no clutter, no key needed. Labels ride on top
+  // as a separate layer so the base stays quiet.
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
   const SPREAD_PX = 30;
 
   function pinIcon(s) {
@@ -304,6 +279,7 @@
 
   function drawTransit() {
     transit.forEach(l => map.removeLayer(l)); transit = [];
+    stnMarks.forEach(l => map.removeLayer(l)); stnMarks = [];
     routes.forEach(r => r.legs.forEach(lg => {
       if (!lg.via || lg.via.length < 2) return;
       const pts = lg.via.map(k => STN[k]).filter(Boolean);
@@ -311,11 +287,18 @@
       const walk = lg.mode === 'walk';
       transit.push(L.polyline(pts, { color: legCol(lg), weight: walk ? 2 : 4, opacity: walk ? .8 : .85,
         dashArray: walk ? '3 6' : null, lineCap:'round', lineJoin:'round' })
-        .addTo(map).bindPopup(`<b>${esc(lg.line ? 'Line ' + lg.line : 'Walk')}</b>${esc(lg.from)} to ${esc(lg.to)}<br>` +
+        .addTo(map).bindPopup(`<b>${esc(lg.line ? 'Line ' + lg.line : 'Walk')}</b>${esc(place(lg.from))} to ${esc(place(lg.to))}<br>` +
           esc(`${lg.mins} min` + (lg.every ? ` · every ${lg.every[0]} to ${lg.every[1]} min` : ''))));
       if (!walk) pts.slice(1, -1).forEach(p => transit.push(L.circleMarker(p,
         { radius:3, color:'#0b1020', weight:1.5, fillColor:legCol(lg), fillOpacity:1, interactive:false }).addTo(map)));
     }));
+    // The stations people actually have to find.
+    (typeof STOPMARK !== 'undefined' ? STOPMARK : []).forEach(({ k, name }) => {
+      const p = STN[k]; if (!p) return;
+      stnMarks.push(L.marker(p, { icon: L.divIcon({ className:'',
+        html:`<span class="stn">${esc(name)}</span>`, iconSize:[0,0], iconAnchor:[0,0] }),
+        interactive:false, zIndexOffset:-200 }).addTo(map));
+    });
   }
 
   function clearSpread() {
@@ -352,17 +335,13 @@
   function redrawLayers() {
     Object.values(markers).forEach(m => map.removeLayer(m)); markers = {};
     clearSpread();
-    if (vagueCircle) { map.removeLayer(vagueCircle); vagueCircle = null; }
     if (line) { map.removeLayer(line); line = null; }
     const pts = [];
     stops.forEach(s => {
-      if (masked(s)) vagueCircle = L.circle([s.lat, s.lng], { radius: s.vague || 2000, color:'#e9b85c',
-        weight:1.5, dashArray:'6 7', fillColor:'#e9b85c', fillOpacity:.07 })
-        .addTo(map).bindPopup('<b>Somewhere in here</b>Close enough. Bring nothing, wear sneakers.');
       const mk = L.marker([s.lat, s.lng], { icon: pinIcon(s), zIndexOffset: masked(s) ? 400 : 0 }).addTo(map);
       const link = gmaps(s);
       mk.bindPopup(`<b>${esc(masked(s) ? '???' : s.title)}</b>${esc(s.time)} to ${esc(s.until)}<br>` +
-        esc(masked(s) ? 'We go together. That is all you get.' : s.where) +
+        esc(masked(s) ? 'Get to Norra Ulvsunda. We walk the rest together.' : s.where) +
         (link ? `<br><a href="${link}" target="_blank" rel="noopener" style="color:#7fd8ee">Open in Maps</a>` : ''));
       markers[s.id] = mk; pts.push([s.lat, s.lng]);
     });
@@ -373,13 +352,16 @@
   function fitAll(animate) {
     const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
     routes.forEach(r => r.legs.forEach(lg => (lg.via || []).forEach(k => STN[k] && b.extend(STN[k]))));
-    map.fitBounds(b, { padding:[40,40], animate: !!animate });
+    map.fitBounds(b, { padding:[36,36], animate: !!animate });
   }
 
   function drawMap() {
     map = L.map('map', { scrollWheelZoom:false, zoomControl:true, attributionControl:true })
       .setView([59.32, 18.02], 12);
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map);
+    L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      { attribution:'Esri', maxZoom:16 }).addTo(map);
+    L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom:16, opacity:.75 }).addTo(map);
     redrawLayers(); fitAll(false);
     map.on('zoomend', spread);
     addEventListener('resize', () => { map.invalidateSize(); spread(); });
@@ -387,26 +369,20 @@
 
   function focus(id) {
     const s = byId[id]; if (!s || !map) return;
-    const z = masked(s) ? 12 : 15;
-    map.flyTo([s.lat, s.lng], z, { duration:.7 });
+    map.flyTo([s.lat, s.lng], masked(s) ? 13 : 15, { duration:.7 });
     map.once('moveend', () => { spread(); markers[id] && markers[id].openPopup(); });
-    if (matchMedia('(max-width:959px)').matches) $('#map').scrollIntoView({ behavior:'smooth', block:'center' });
+    $('#map').scrollIntoView({ behavior:'smooth', block:'center' });
   }
 
   function renderLegend() {
-    const pins = stops.map(s =>
-      `<span class="lg"><i style="background:${KIND_COLOR[s.kind]}"></i>${
-        esc(masked(s) ? 'Not telling' : (s.kind === 'mystery' ? s.short : KIND_LABEL[s.kind]))}</span>`).join('');
     const seen = new Map();
     routes.forEach(r => r.legs.forEach(lg => {
       if (lg.via && lg.via.length > 1 && lg.mode !== 'walk' && !seen.has(lg.line)) seen.set(lg.line, lg);
     }));
-    const lines = [...seen.values()].map(lg =>
+    $('#legend').innerHTML = [...seen.values()].map(lg =>
       `<span class="lg"><i class="lgbar" style="background:${legCol(lg)}"></i>${esc(lg.line)}</span>`).join('');
-    $('#legend').innerHTML = pins + (lines ? `<span class="lgsep"></span>${lines}` : '');
   }
 
-  $('#faq').innerHTML = FAQ.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
   $('#heroLede').textContent = DAY.tagline;
 
   /* ── snow ───────────────────────────────────────────────────── */
@@ -438,15 +414,13 @@
   const GATE_WORD = 'konami';
   const DECOYS = [
     { q:'What time do we leave the rink?', a:['14:30','1430','14.30','2:30','half two'] },
-    { q:'Where do we meet?',               a:['the rink','rink','kungsträdgården','kungstradgarden'] },
     { q:'How many of us are coming?',      a:['5','five'] },
     { q:'What is 7 x 8?',                  a:['56','fifty six','fifty-six'] }
   ];
   const WRONG = ['No. And now everyone knows you tried.',
     'Wrong. The detour remains undetoured.',
-    'Not it. Have you considered simply attending the party?',
-    'Incorrect. Nice effort though, genuinely.'];
-  const RIGHT = ['Correct! Gold star. Also not the password. You thought a quiz was the lock?',
+    'Not it. Have you considered simply attending the party?'];
+  const RIGHT = ['Correct! Gold star. Also not the password.',
     'Right answer, wrong door. Trivia is not security, darling.',
     'Correct and completely useless. The question was never the question.'];
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -520,11 +494,7 @@
     if (!d) { toast('Could not open that.'); return; }
     try { sessionStorage.setItem('sd_admin', '1'); } catch {}
     revealed = true;
-    if (d.stations) Object.assign(STN, d.stations);
-    rebuildRoutes(d.routes);
-    const r = d.reveal, s = byId[r.id];
-    if (s) Object.assign(s, { title:r.title, short:r.short, where:r.where, addr:r.addr,
-      lat:r.lat, lng:r.lng, blurb:r.blurb, chips:r.chips });
+    if (d.truth) Object.assign(byId.mystery, d.truth, { title:d.truth.short });
     renderShape(); renderTimeline(); renderLegend(); redrawLayers(); fitAll(true);
     renderAdmin(d);
     if (!quiet) { toast('Unlocked. Keep it shut.');
@@ -541,25 +511,28 @@
         <button class="ghost" id="lockBtn">Lock again</button></div>
       <div class="adm"><h3>${esc(d.runup.title)}</h3><p class="adm-sub">${esc(d.intro)}</p>
         <table><tbody>${d.runup.rows.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
-      <div class="adm"><h3>Hard deadlines</h3><p class="adm-sub">Everything else can slip. These cannot.</p>
+      <div class="adm"><h3>Hard deadlines</h3>
         <table><tbody>${d.deadlines.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
-      <div class="adm"><h3>If it slips</h3><p class="adm-sub">Pull one of these rather than shaving the detour.</p>
-        <ul>${d.levers.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="adm"><h3>If it slips</h3><ul>${d.levers.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       ${d.shopping ? `<div class="adm"><h3>${esc(d.shopping.title)}</h3>
-        <p class="adm-sub">Coop Västertorp is 151 m from the door. Nothing heavy travels further than that.</p>
         <table><tbody>${d.shopping.rows.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>
         <p class="adm-sub" style="margin:12px 0 0">${esc(d.shopping.fallback)}</p></div>` : ''}
       <div class="adm"><h3>Still to do</h3><ul>${d.todo.map(x => `<li>${linkify(x)}</li>`).join('')}</ul></div>
-      <div class="adm"><h3>Cover story</h3><p class="adm-sub" style="margin:0">${esc(d.cover)}</p></div>`;
+      <div class="adm"><h3>Cover story</h3><p class="adm-sub" style="margin:0">${esc(d.cover)}</p>
+        <p class="adm-sub">${esc(d.decoy || '')}</p></div>`;
     $('#lockBtn').onclick = relock;
   }
 
   function relock() {
     try { sessionStorage.removeItem('sd_admin'); } catch {}
-    revealed = false; rebuildRoutes([]);
+    revealed = false;
     const orig = STOPS.find(x => x.kind === 'mystery');
     if (orig) Object.assign(byId[orig.id], orig);
-    if (timeRevealed && revealData) { byId.mystery.title = revealData.title; byId.mystery.short = revealData.title; }
+    if (timeRevealed && revealData) {
+      byId.mystery.title = revealData.title;
+      byId.mystery.short = revealData.short || revealData.title;
+      if (revealData.stop) Object.assign(byId.mystery, revealData.stop);
+    }
     $('#adminZone').hidden = true; $('#adminZone').innerHTML = '';
     renderShape(); renderTimeline(); renderLegend(); redrawLayers(); fitAll(true);
     toast('Locked.'); scrollTo({ top:0, behavior:'smooth' });
@@ -568,7 +541,7 @@
   /* ── boot ───────────────────────────────────────────────────── */
   function renderAll() { renderWhoami(); renderMine(); renderShape(); renderTimeline(); renderLegend(); }
 
-  rebuildRoutes([]);
+  rebuildRoutes();
   me = loadMe();
   renderAll(); drawMap(); loadWeather(); checkReveal(true);
   if (!me) setTimeout(openWho, 500);
@@ -578,9 +551,9 @@
   document.addEventListener('click', e => {
     const sh = e.target.closest('[data-sheet]');
     if (sh) { e.stopPropagation(); openSheet(sh.dataset.sheet); return; }
+    const rt = e.target.closest('[data-route]');
+    if (rt) { e.stopPropagation(); openRoute(rt.dataset.route); return; }
     const f = e.target.closest('[data-focus]');
-    if (f) { e.stopPropagation(); focus(f.dataset.focus); return; }
-    const card = e.target.closest('#tl .stop');
-    if (card && !e.target.closest('a')) openSheet(card.dataset.id);
+    if (f && !e.target.closest('a')) focus(f.dataset.focus);
   });
 })();

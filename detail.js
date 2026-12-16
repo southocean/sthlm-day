@@ -1,90 +1,64 @@
-// What you get when you tap an activity. The detour's two versions live elsewhere:
-// the "before" one is here, the real one is in reveal.enc.js and opens at 15:45.
+// Comic panels plus the little that actually needs saying.
+// ov = overlays burned onto the 2x2 art at runtime, Ma Sói style: sound bursts
+// and one-line dialogue, drawn as DOM so nothing comes out as garbled AI text.
+// x / y are percentages of the picture. Quadrants: 6-45 / 55-94 and 5-46 / 54-95.
 const DETAIL = {
   ice: {
-    title:'Ice skating',
+    title:'Skating',
     comic:'art/c-ice.webp',
-    comicAlt:'Comic strip: a first timer on the ice, from wobbling to gliding',
-    lede:'Open air rink in the middle of town, refrigerated, so it runs even when it is above zero. Rental is on site. If you have never done it, read this bit, it takes two minutes and saves you an hour of clinging to the barrier.',
+    comicAlt:'Four panels: wobbling, a spectacular fall, helpless laughter, then actually skating.',
+    ov:[
+      { k:'sfx', t:'WOBBLE', x:26, y:13, r:-8 },
+      { k:'say', t:'Done this before', x:24,  y:40 },
+      { k:'sfx', t:'WHUMP!', x:74, y:30, r:11, big:1 },
+      { k:'say', t:'HA', x:58, y:9 },
+      { k:'sfx', t:'HAHAHA', x:26, y:60, r:-5 },
+      { k:'sfx', t:'SWISH', x:76, y:86, r:7 }
+    ],
+    lede:'Rental on site, from skate size 28 up.',
     sections:[
-      { h:'The five minute crash course', list:[
-        'Lace them TIGHT. Loose ankles are the single reason beginners fall. Your toes should wiggle, your ankle should not.',
-        'Stand up off the ice like this: roll onto all fours, plant one blade flat, push up with your hands on that knee. Never try to stand straight up backwards.',
-        'March, do not glide. Small flat steps, feet slightly apart, weight forward over your toes.',
-        'Once you are marching, push sideways with the inside edge and let the other foot roll. That push is all skating is.',
-        'Stop with a snowplough: toes turned in, heels out, press down. Practise it before you need it.',
-        'Fall forwards onto knees and gloved hands, never backwards. Leaning back is how people hit their heads.'
-      ]},
-      { h:'Bring', list:[
-        'Gloves. Not optional. Other people have blades and your hands go on the ice.',
-        'A hat. Most falls that matter are backwards ones.',
-        'Thin warm socks. Thick ones make the boot loose, which makes it worse.',
-        'Nothing in your pockets you mind landing on.'
-      ]},
-      { h:'Practical', list:[
-        'Jussi Björlings allé 10, in the middle of Kungsträdgården.',
-        'Rental is on site. Bring a card.',
-        'Skate rental questions: 076-129 16 06.',
-        'We are on the ice 13:30 to 14:30, boots off by 14:20, moving at 14:30.'
+      { h:'Two things that are not obvious', list:[
+        'Lace the ankle tight and the toes loose. Nearly every beginner does the opposite and then blames the ice.',
+        'Fall forward onto your knees and hands. Backwards is how you meet the back of your own head.'
       ]}
     ]
   },
 
   dinner: {
-    title:'Hotpot at Zayn’s',
+    title:'Hotpot',
     comic:'art/c-hotpot.webp',
-    comicAlt:'Comic strip: a hotpot at full boil and five people fighting over the last beef slice',
-    lede:'A pot of broth goes in the middle of the table and stays boiling. You cook your own food in it, a few pieces at a time, for as long as you can keep eating. Chicken and beef tonight.',
+    comicAlt:'Four panels: the pot comes to the boil, chopsticks converge, one slice is stolen, everyone eats.',
+    ov:[
+      { k:'sfx', t:'GLUB GLUB', x:26, y:11, r:-4 },
+      { k:'sfx', t:'CLACK!', x:74, y:16, r:6, big:1 },
+      { k:'say', t:'That one is mine', x:66, y:38 },
+      { k:'sfx', t:'YOINK!', x:24, y:58, r:-10, big:1 },
+      { k:'say', t:'Betrayal', x:24, y:88 },
+      { k:'sfx', t:'SLRRP', x:76, y:88, r:5 }
+    ],
+    lede:'Chicken and beef. Shopping is handled, come empty handed.',
     sections:[
-      { h:'How it works, if you have not done it', list:[
-        'Drop a few slices in at a time. Thin beef takes about 10 seconds, chicken takes a couple of minutes, cook it through.',
-        'Build a dip bowl: sesame paste, soy, vinegar, chilli oil, garlic, spring onion. Everyone makes their own, there is no correct recipe.',
-        'Vegetables and anything dense go in early and live in the pot. Meat goes in last and comes straight out.',
-        'Noodles go in at the very end, when the broth has turned into something worth drinking.',
-        'Do not lose your meat. If you cannot find it, it is somebody else’s now.'
-      ]},
-      { h:'Shopping: buy ahead, Asian supermarket', list:[
-        'Hotpot soup base, 2 packs. One mild, one spicy.',
-        'Thinly sliced beef, shabu cut. 150 to 200 g a head.',
-        'Thinly sliced chicken thigh. 150 g a head.',
-        'Fish balls or beef balls, 1 bag.',
-        'Tofu puffs, 1 bag. Firm tofu, 1 block.',
-        'Frozen dumplings or wontons, 1 bag.',
-        'Glass noodles and udon.',
-        'Sesame paste, black vinegar, chilli oil, sa cha sauce.'
-      ]},
-      { h:'Shopping: on the day, Coop Västertorp', list:[
-        'Napa cabbage, 1 large.',
-        'Enoki and shimeji mushrooms.',
-        'Spinach or any leafy green.',
-        'Spring onion, coriander, garlic.',
-        'Carrot, potato or lotus root.',
-        'Eggs, if anyone wants a raw egg in their dip.',
-        'Drinks.'
-      ]},
-      { h:'Numbers', list:[
-        'Five of us: Zayn, YX, Trúc, Nam, Bị Ốm.',
-        'Coop Västertorp is 151 m from the door and open until 22:00.',
-        'Someone needs to confirm there is a table burner and a pot big enough. Ask early, not at 18:25.'
+      { h:'The list, for whoever is buying', list:[
+        'Ahead, Asian supermarket: soup base, shabu beef, chicken thigh, fish balls, tofu puffs, dumplings, sesame paste, chilli oil.',
+        'On the day, Coop Västertorp, 150 m from the door: napa, enoki, shiitake, spring onion, coriander, noodles, eggs, drinks.'
       ]}
     ]
   },
 
-  // shown until DAY.revealAt, then replaced by what is inside reveal.enc.js
+  // Pre-reveal. reveal.enc.js replaces this whole object at 15:45.
   mystery: {
-    title:'The detour',
+    title:'???',
     comic:'art/c-detour-a.webp',
-    comicAlt:'Comic strip: a blindfolded man being steered around Stockholm by four friends',
-    lede:'Still not telling. Here is a dramatisation instead.',
-    sections:[
-      { h:'What you actually need to know', list:[
-        'Indoors and warm. You will not be cold.',
-        'Sneakers and clothes you can move in. No heels, no open shoes, no coat you cannot take off.',
-        'Empty pockets. No keys, phone, wallet or jewellery on you when it starts. There are lockers.',
-        'Nothing to pay. It is handled.',
-        'It is over by 17:15 and then we eat.',
-        'If you are reading this at 15:45 or later on the day, tap again. The page will have given up by then.'
-      ]}
-    ]
+    comicAlt:'Four panels: a beanie pulled down over someone’s eyes, a march to the tram, and an arrival somewhere unmarked.',
+    ov:[
+      { k:'sfx', t:'YOINK!', x:26, y:12, r:-9, big:1 },
+      { k:'say', t:'Guys', x:24, y:40 },
+      { k:'sfx', t:'HUP HUP', x:74, y:14, r:5 },
+      { k:'say', t:'Walk', x:66, y:40 },
+      { k:'sfx', t:'DING DING', x:26, y:60, r:-4 },
+      { k:'say', t:'Still nothing?', x:66, y:88 }
+    ],
+    lede:'Clothes you can move in. Nothing loose in your pockets.',
+    sections:[]
   }
 };

@@ -82,12 +82,8 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 }
 
 /* ── layout ─────────────────────────────── */
-.split{display:block}
-@media (min-width:960px){
-  .split{display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start}
-  .col-map{position:sticky; top:66px}
-  .col-plan .sec, .col-map .sec{margin-top:22px}
-}
+.mapsec{margin:0 0 22px}
+
 
 /* ── timeline ───────────────────────────── */
 .tl{list-style:none; margin:0; padding:0}
@@ -113,18 +109,6 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 .stop h3{margin:6px 0 2px; font-size:18px; letter-spacing:-.2px; font-weight:680}
 .where{margin:0 0 9px; font-size:13.5px; color:var(--dim)}
 .stop p.blurb{margin:0 0 10px; font-size:14.5px; color:var(--mid)}
-.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0}
-.chip{
-  font-size:12px; padding:4px 9px; border-radius:999px;
-  background:#101829; border:1px solid var(--line); color:var(--mid);
-}
-.acts{display:flex; gap:8px; margin:11px 0 0; flex-wrap:wrap}
-.act{
-  font:inherit; font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:9px;
-  background:#15203a; border:1px solid var(--line2); color:var(--ink); cursor:pointer;
-  text-decoration:none; display:inline-flex; align-items:center; gap:6px;
-}
-.act:hover{background:#1b2846; border-color:var(--ice2)}
 
 /* kinds */
 .stop.k-meet .num{background:var(--ice)}
@@ -140,36 +124,16 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 }
 .stop.k-mystery .when{color:var(--gold)}
 .stop.k-mystery h3{color:var(--gold)}
-.stop.k-mystery .chip{border-color:#4a3a1c; background:#15110a; color:#cdb584}
 .stop.k-mystery.revealed{border-style:solid; border-color:var(--gold)}
 .qmark{
   float:right; font-size:34px; line-height:1; color:#403317; font-weight:800;
   margin:-2px 0 0 10px; letter-spacing:-2px;
 }
 .revealed .qmark{display:none}
-.reveal-tag{
-  display:inline-block; font-size:11px; letter-spacing:1.2px; text-transform:uppercase;
-  color:#1d1300; background:var(--gold); padding:2px 8px; border-radius:999px;
-  font-weight:800; margin-bottom:8px;
-}
 
 /* travel rows */
-.hop{
-  list-style:none; display:flex; align-items:center; gap:9px;
-  margin:0 0 10px; padding:0 0 0 13px; font-size:13px; color:var(--dim);
-  border-left:2px dotted var(--line2); min-height:26px;
-}
-.hop b{color:var(--mid); font-variant-numeric:tabular-nums; font-weight:650}
 
 /* a side branch: something only a few people do, running alongside the main plan */
-.branch{
-  list-style:none; display:flex; gap:11px; align-items:flex-start;
-  margin:0 0 10px; padding:11px 13px;
-  border:1px dashed var(--line2); border-radius:12px; background:#0f1626;
-}
-.branch-ico{font-size:17px; line-height:1.3; flex:none}
-.branch b{display:block; font-size:14px; color:var(--ink); font-weight:650; margin-bottom:2px}
-.branch span{font-size:13.5px; color:var(--dim)}
 
 /* ── route cards ────────────────────────── */
 .rwrap{list-style:none; margin:0 0 10px}
@@ -198,15 +162,6 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 .leg-t em{font-style:normal; color:var(--dim); font-size:12.5px}
 .leg-m{font-size:12px; color:var(--mid); font-variant-numeric:tabular-nums}
 .leg-n{font-size:12px; color:var(--dim)}
-.leaveby{
-  margin:10px 0 0; padding:9px 11px; border-radius:10px;
-  background:#101c16; border:1px solid #27452f; display:flex; flex-wrap:wrap; gap:4px 9px; align-items:baseline;
-}
-.lb-k{font-size:11px; letter-spacing:1.3px; text-transform:uppercase; color:var(--green); font-weight:800}
-.leaveby b{font-size:19px; color:var(--green); font-variant-numeric:tabular-nums; line-height:1}
-.lb-n{font-size:12.5px; color:var(--mid); flex:1 1 100%}
-.route-foot{display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin:10px 0 0}
-.route-warn{font-size:11.5px; color:var(--dim); flex:1 1 auto; min-width:140px}
 
 /* ── map ────────────────────────────────── */
 .mapwrap{position:relative}
@@ -227,7 +182,6 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 .lg i{width:10px; height:10px; border-radius:50%; display:block}
 .lg i.lgbar{width:16px; height:4px; border-radius:2px}
 .lgsep{width:1px; align-self:stretch; background:var(--line); margin:0 3px}
-.mapnote{font-size:12.5px; color:var(--dim); margin:8px 0 0}
 .pin{
   width:26px; height:26px; border-radius:50% 50% 50% 2px; transform:rotate(-45deg);
   display:grid; place-items:center; border:2px solid rgba(255,255,255,.85);
@@ -245,18 +199,6 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 .leaflet-popup-close-button{color:var(--dim) !important}
 
 /* ── faq ────────────────────────────────── */
-.faq details{
-  border:1px solid var(--line); border-radius:12px; background:var(--card);
-  margin:0 0 8px; overflow:hidden;
-}
-.faq summary{
-  padding:12px 15px; cursor:pointer; font-weight:620; font-size:15px;
-  list-style:none; display:flex; justify-content:space-between; gap:12px;
-}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+"; color:var(--dim); font-weight:700}
-.faq details[open] summary::after{content:"–"}
-.faq p{margin:0; padding:0 15px 13px; color:var(--mid); font-size:14.5px}
 
 .foot{margin:34px 0 0; padding:18px 0 0; border-top:1px solid var(--line); color:var(--dim); font-size:13px}
 
@@ -380,40 +322,12 @@ dialog#who h2{margin:0 0 6px; font-size:26px; letter-spacing:-.5px}
 .who-tag{font-size:11.5px; color:var(--dim); margin-top:3px}
 
 /* ── your day ───────────────────────────── */
-.mine{border:1px solid #1d3a4a; border-radius:var(--r); background:#0c1823; padding:15px 16px 16px}
-.mine-head{display:flex; align-items:center; gap:11px; margin:0 0 11px}
-.mine-emo{font-size:22px}
-.mine-head b{display:block; font-size:15px}
-.mine-head span{font-size:12.5px; color:var(--dim)}
-.mine-t{width:100%; border-collapse:collapse; font-size:14px}
-.mine-t td{padding:7px 0; border-bottom:1px solid #16293a; vertical-align:top; color:var(--mid)}
-.mine-t td:first-child{width:58px; color:var(--ice); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
-.mine-t tr:last-child td{border-bottom:0}
-.mine-n{margin:11px 0 0; font-size:13px; color:var(--dim)}
 
 /* ── weather ────────────────────────────── */
-.wx{border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(180deg,#15203a,#111a2e); padding:14px 16px 15px; margin:0}
-.wx-head{display:flex; align-items:center; gap:12px; margin:0 0 11px; flex-wrap:wrap}
-.wx-ico{font-size:26px; line-height:1}
-.wx-t{flex:1 1 auto; min-width:120px}
-.wx-t b{display:block; font-size:15.5px}
-.wx-t span{font-size:12.5px; color:var(--dim)}
-.wx-nums{text-align:right}
-.wx-deg{display:block; font-size:19px; font-weight:700; color:var(--ice); font-variant-numeric:tabular-nums}
-.wx-sub{font-size:12px; color:var(--dim)}
-.wx-list{margin:0; padding-left:17px; color:var(--mid); font-size:14px}
-.wx-list li{margin:0 0 6px}
-.wx-list li::marker{color:var(--ice2)}
-.wx-src{margin:10px 0 0; font-size:11.5px; color:var(--dim)}
 
 /* ── not your stop ──────────────────────── */
 .stop.off{opacity:.45}
 .stop.off:hover{opacity:.8}
-.off-tag{
-  display:inline-block; font-size:10.5px; letter-spacing:1.1px; text-transform:uppercase;
-  color:var(--dim); border:1px solid var(--line2); padding:2px 8px; border-radius:999px;
-  font-weight:700; margin-bottom:7px;
-}
 .sh.is-off{opacity:.42}
 
 /* ── the detail sheet ───────────────────── */
@@ -448,5 +362,92 @@ dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
 .sheet-l{margin:0 22px; padding-left:17px; color:var(--mid); font-size:14.5px}
 .sheet-l li{margin:0 0 7px}
 .sheet-l li::marker{color:var(--line2)}
-.act-go{background:#17283a; border-color:var(--ice2); color:var(--ice)}
-.act-go:hover{background:#1d3448}
+
+/* ── weather, one small box ─────────────────────────────────── */
+.wx{
+  display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
+  margin:0 0 16px; padding:8px 12px; border:1px solid var(--line);
+  border-radius:11px; background:var(--card); font-size:13.5px;
+}
+.wx-ico{font-size:15px}
+.wx b{font-variant-numeric:tabular-nums; color:var(--ink); font-weight:650}
+.wx-mid{color:var(--dim)}
+.wx-tip{color:var(--mid); border-left:1px solid var(--line2); padding-left:9px}
+
+/* ── the map band ───────────────────────────────────────────── */
+.mapsec{margin:0 0 22px}
+#map{height:clamp(300px, 46vh, 460px)}
+.stn{
+  display:inline-block; transform:translate(-50%,-150%); white-space:nowrap;
+  font-size:10.5px; font-weight:700; letter-spacing:.2px; color:#cfe0f5;
+  background:rgba(10,14,26,.82); border:1px solid #27344f;
+  border-radius:5px; padding:1px 5px;
+}
+
+/* ── stop cards: an ⓘ instead of a row of buttons ───────────── */
+.stop{cursor:pointer}
+.info{
+  position:absolute; top:12px; right:12px; width:26px; height:26px; z-index:2;
+  border-radius:50%; border:1px solid var(--line2); background:var(--card2);
+  color:var(--mid); font:italic 700 14px/1 Georgia, serif; cursor:pointer;
+}
+.info:hover{border-color:var(--ice2); color:var(--ice); background:#17233d}
+.stop.k-mystery .info{border-color:#4a3a1c; color:var(--gold)}
+.stop.off{opacity:.45}
+
+/* ── travel between stops, tappable ─────────────────────────── */
+.travel{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  list-style:none; margin:0 0 10px; padding:9px 12px; cursor:pointer;
+  border:1px solid var(--line); border-left:2px solid var(--ice2);
+  border-radius:0 11px 11px 0; background:var(--card); color:inherit; font:inherit;
+}
+.travel:hover{background:var(--card2); border-color:var(--line2); border-left-color:var(--ice)}
+.travel.alone{margin-top:10px}
+.tv-ico{color:var(--ice2); font-size:15px; flex:none}
+.tv-b{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1}
+.tv-b b{font-size:13.5px; font-weight:650; font-variant-numeric:tabular-nums}
+.tv-b span{font-size:12px; color:var(--dim)}
+.tv-lines{display:flex; gap:4px; flex:none}
+.line.sm{min-width:0; padding:1px 5px; font-size:10.5px}
+.tv-more{
+  flex:none; width:22px; height:22px; border-radius:50%; border:1px solid var(--line2);
+  color:var(--mid); font:italic 700 12px/20px Georgia, serif; text-align:center;
+}
+.route-sum{margin:12px 0 0; font-size:12.5px; color:var(--dim)}
+
+/* ── your own times ─────────────────────────────────────────── */
+.mine-t{width:100%; border-collapse:collapse; font-size:14px}
+.mine-t td{padding:6px 0; border-top:1px solid var(--line); vertical-align:top}
+.mine-t tr:first-child td{border-top:0}
+.mine-t td:first-child{
+  width:58px; color:var(--ice); font-weight:650; font-variant-numeric:tabular-nums;
+}
+
+/* ── comic panels: sound and dialogue drawn on top ──────────── */
+.comic{position:relative; margin:0 0 16px; border-radius:12px; overflow:hidden}
+.comic img{display:block; width:100%; height:auto}
+.comic.missing img{display:none}
+.comic.missing{height:160px; background:repeating-linear-gradient(45deg,#121a2e,#121a2e 8px,#16203a 8px,#16203a 16px)}
+.ovl{position:absolute; inset:0; pointer-events:none}
+.ov{
+  position:absolute; transform:translate(-50%,-50%) rotate(var(--r));
+  white-space:nowrap; font-weight:900; letter-spacing:.5px;
+}
+.ov-sfx{
+  font-family:"Arial Black", Impact, system-ui, sans-serif; font-size:clamp(11px,2.9vw,19px);
+  color:#fff34d; -webkit-text-stroke:2px #11131f; paint-order:stroke fill;
+  text-shadow:2px 3px 0 #11131f, 0 0 14px rgba(255,200,40,.45);
+}
+.ov-sfx.big{font-size:clamp(14px,4.1vw,27px); color:#ffd23f}
+.ov-say{
+  font-family:"Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  font-size:clamp(8.5px,1.9vw,12.5px); font-weight:800; color:#14192a;
+  background:#fdfdf7; border:1.5px solid #11131f; border-radius:11px;
+  padding:3px 8px; box-shadow:1px 2px 0 #11131f;
+}
+.ov-say::after{
+  content:''; position:absolute; left:16px; bottom:-7px; width:0; height:0;
+  border:6px solid transparent; border-top-color:#fdfdf7;
+  filter:drop-shadow(1px 2px 0 #11131f);
+}
