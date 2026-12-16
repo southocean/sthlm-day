@@ -1,10 +1,10 @@
 :root{
   --bg:#090d18; --bg2:#0e1426; --card:#121a2e; --card2:#17203a;
   --line:#243150; --line2:#2f3f66;
-  --ink:#e8edf8; --mid:#9fb0d0; --dim:#6f82a6;
+  --ink:#e8edf8; --mid:#a6b6d4; --dim:#7b8db1;
   --ice:#7fd8ee; --ice2:#49b9d8;
   --gold:#e9b85c; --warm:#f08a5d; --green:#7fd49a;
-  --r:16px; --maxw:1180px;
+  --r:16px; --maxw:620px;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -29,6 +29,7 @@ body::before{
 main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 
 /* ── header ─────────────────────────────── */
+.top-in{max-width:var(--maxw); margin:0 auto; display:flex; align-items:center; gap:10px; width:100%}
 .top{
   position:sticky; top:0; z-index:40;
   display:flex; align-items:center; justify-content:space-between; gap:12px;

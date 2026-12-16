@@ -58,8 +58,10 @@
 
   function renderWhoami() {
     const el = $('#whoami');
-    el.hidden = !from;
-    if (from) el.innerHTML = `<span class="wa-emo">${esc(from.emoji)}</span>${esc(from.name)}<span class="wa-sw">change</span>`;
+    el.hidden = false;                       // always a way back into the picker
+    el.innerHTML = from
+      ? `<span class="wa-emo">${esc(from.emoji)}</span>${esc(from.name)}<span class="wa-sw">change</span>`
+      : `<span class="wa-emo">📍</span>Coming from?`;
   }
 
   /* ── weather, one line of it ────────────────────────────────── */
@@ -217,8 +219,10 @@
       if (r) rows.push(travelRow(r));
     });
     $('#tl').innerHTML = rows.join('');
-    $('#extras').innerHTML = routes.filter(r => r.extra)
-      .map(r => `<ul class="tl">${travelRow(r, esc(r.title))}</ul>`).join('');
+    const ex = routes.filter(r => r.extra);
+    $('#extras').innerHTML = ex.length
+      ? `<h2 class="sec">If you are joining late</h2>${ex.map(r => `<ul class="tl">${travelRow(r, esc(r.title))}</ul>`).join('')}`
+      : '';
   }
 
   /* ── comic pages ────────────────────────────────────────────── */
@@ -365,7 +369,7 @@
     stnMarks.forEach(l => map.removeLayer(l)); stnMarks = [];
     routes.forEach(r => {
       if (r.mask && !open()) return;           // a masked route is not on the map at all
-      if (r.from) return;                      // intercity: the row covers it
+      if (r.from || r.extra) return;            // intercity and optional: rows cover them
       r.legs.forEach(lg => {
         if (!lg.via || lg.via.length < 2) return;
         const pts = lg.via.map(k => STN[k]).filter(Boolean);
@@ -377,6 +381,9 @@
           { radius:3, color:'#0b1020', weight:1.5, fillColor:legCol(lg), fillOpacity:1, interactive:false }).addTo(map)));
       });
     });
+    // Station names annotate the drawn lines. With no lines they are just
+    // labels sitting on top of the pins that already say the same thing.
+    if (!transit.length) return;
     STOPMARK.forEach(({ k, name }) => {
       const p = STN[k]; if (!p) return;
       stnMarks.push(L.marker(p, { icon: L.divIcon({ className:'',
@@ -401,7 +408,7 @@
   function fitAll(animate) {
     const b = L.latLngBounds(stops.map(pinAt));
     routes.forEach(r => {
-      if ((r.mask && !open()) || r.from) return;
+      if ((r.mask && !open()) || r.from || r.extra) return;
       r.legs.forEach(lg => (lg.via || []).forEach(k => STN[k] && b.extend(STN[k])));
     });
     map.fitBounds(b, { padding:[28,28], animate: !!animate });
@@ -421,10 +428,12 @@
   function renderLegend() {
     const seen = new Map();
     routes.forEach(r => {
-      if ((r.mask && !open()) || r.from) return;
+      if ((r.mask && !open()) || r.from || r.extra) return;
       r.legs.forEach(lg => { if (lg.via && lg.mode !== 'walk' && !seen.has(lg.line)) seen.set(lg.line, lg); });
     });
-    $('#legend').innerHTML = [...seen.values()].map(lg =>
+    const lines = [...seen.values()];
+    $('#legend').hidden = lines.length < 2;   // one badge is not a legend
+    $('#legend').innerHTML = lines.map(lg =>
       `<span class="lg"><i class="lgbar" style="background:${legCol(lg)}"></i>${esc(lg.line)}</span>`).join('');
   }
 
@@ -584,7 +593,7 @@
   rebuildRoutes();
   from = loadFrom();
   renderAll(); drawMap(); loadWeather();
-  if (!from) setTimeout(openWho, 450);
+  if (!from) openWho();
   if (isAdmin()) unlock(true);
   setInterval(renderCount, 1000);
 
