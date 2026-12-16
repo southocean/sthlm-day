@@ -331,3 +331,122 @@ dialog#gate.shake{animation:shake .5s}
   *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
   .sky{display:none}
 }
+
+/* ── title lockup ───────────────────────── */
+.lockup{
+  margin:0; font-size:15px; font-weight:400; letter-spacing:.2px;
+  display:flex; align-items:baseline; white-space:nowrap;
+}
+.lk-z{font-weight:750}
+.lk-old,.lk-new{
+  display:inline-block; overflow:hidden; max-width:0; opacity:0;
+  transition:max-width .55s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+}
+.lk-old{max-width:12em; opacity:1}
+.lk-old em,.lk-new em{font-style:normal; color:var(--mid)}
+.lockup.done .lk-old{max-width:0; opacity:0}
+.lockup.done .lk-new{max-width:12em; opacity:1}
+.lockup.done .lk-new em{color:var(--ice)}
+
+/* ── who am i ───────────────────────────── */
+.whoami{
+  display:flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:600;
+  background:var(--card2); border:1px solid var(--line2); color:var(--ink);
+  padding:5px 11px 5px 8px; border-radius:999px; cursor:pointer; white-space:nowrap;
+}
+.whoami:hover{border-color:var(--ice2)}
+.wa-emo{font-size:14px}
+.wa-sw{font-size:11px; color:var(--dim); font-weight:500; border-left:1px solid var(--line2); padding-left:7px}
+
+dialog#who{
+  border:1px solid var(--line2); border-radius:18px; background:var(--card); color:var(--ink);
+  padding:0; width:min(520px,calc(100vw - 28px)); max-width:520px;
+}
+dialog#who::backdrop{background:rgba(4,7,14,.86); backdrop-filter:blur(5px)}
+.who-in{padding:24px 22px 22px}
+.who-kick{margin:0 0 4px; font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:var(--ice); font-weight:800}
+dialog#who h2{margin:0 0 6px; font-size:26px; letter-spacing:-.5px}
+.who-sub{margin:0 0 18px; color:var(--mid); font-size:14.5px}
+.who-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:9px}
+.whocard{
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+  font:inherit; text-align:left; cursor:pointer;
+  background:#121a2e; border:1px solid var(--line); border-radius:13px; padding:12px 13px; color:var(--ink);
+}
+.whocard:hover{border-color:var(--ice2); background:#17203a; transform:translateY(-1px)}
+.who-emo{font-size:20px; line-height:1.2; margin-bottom:3px}
+.whocard b{font-size:16px; font-weight:680}
+.who-home{font-size:12.5px; color:var(--mid)}
+.who-tag{font-size:11.5px; color:var(--dim); margin-top:3px}
+
+/* ── your day ───────────────────────────── */
+.mine{border:1px solid #1d3a4a; border-radius:var(--r); background:#0c1823; padding:15px 16px 16px}
+.mine-head{display:flex; align-items:center; gap:11px; margin:0 0 11px}
+.mine-emo{font-size:22px}
+.mine-head b{display:block; font-size:15px}
+.mine-head span{font-size:12.5px; color:var(--dim)}
+.mine-t{width:100%; border-collapse:collapse; font-size:14px}
+.mine-t td{padding:7px 0; border-bottom:1px solid #16293a; vertical-align:top; color:var(--mid)}
+.mine-t td:first-child{width:58px; color:var(--ice); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.mine-t tr:last-child td{border-bottom:0}
+.mine-n{margin:11px 0 0; font-size:13px; color:var(--dim)}
+
+/* ── weather ────────────────────────────── */
+.wx{border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(180deg,#15203a,#111a2e); padding:14px 16px 15px; margin:0}
+.wx-head{display:flex; align-items:center; gap:12px; margin:0 0 11px; flex-wrap:wrap}
+.wx-ico{font-size:26px; line-height:1}
+.wx-t{flex:1 1 auto; min-width:120px}
+.wx-t b{display:block; font-size:15.5px}
+.wx-t span{font-size:12.5px; color:var(--dim)}
+.wx-nums{text-align:right}
+.wx-deg{display:block; font-size:19px; font-weight:700; color:var(--ice); font-variant-numeric:tabular-nums}
+.wx-sub{font-size:12px; color:var(--dim)}
+.wx-list{margin:0; padding-left:17px; color:var(--mid); font-size:14px}
+.wx-list li{margin:0 0 6px}
+.wx-list li::marker{color:var(--ice2)}
+.wx-src{margin:10px 0 0; font-size:11.5px; color:var(--dim)}
+
+/* ── not your stop ──────────────────────── */
+.stop.off{opacity:.45}
+.stop.off:hover{opacity:.8}
+.off-tag{
+  display:inline-block; font-size:10.5px; letter-spacing:1.1px; text-transform:uppercase;
+  color:var(--dim); border:1px solid var(--line2); padding:2px 8px; border-radius:999px;
+  font-weight:700; margin-bottom:7px;
+}
+.sh.is-off{opacity:.42}
+
+/* ── the detail sheet ───────────────────── */
+dialog#sheet{
+  border:1px solid var(--line2); border-radius:18px; background:var(--card); color:var(--ink);
+  padding:0; width:min(640px,calc(100vw - 24px)); max-width:640px;
+  max-height:88dvh; overflow:auto;
+}
+dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
+.sheet-in{padding:0 0 24px; position:relative}
+.sheet-x{
+  position:sticky; top:10px; float:right; margin:10px 12px 0 0; z-index:5;
+  width:32px; height:32px; border-radius:50%; font-size:20px; line-height:1; cursor:pointer;
+  background:rgba(9,13,24,.8); border:1px solid var(--line2); color:var(--ink); backdrop-filter:blur(8px);
+}
+.comic{margin:0 0 4px; background:#0a0f1c; border-bottom:1px solid var(--line)}
+.comic img{display:block; width:100%; height:auto; border-radius:18px 18px 0 0}
+.comic figcaption{display:none}
+.comic.missing img{display:none}
+.comic.missing figcaption{
+  display:block; padding:34px 22px; color:var(--dim); font-size:13px; text-align:center;
+  background:repeating-linear-gradient(45deg,#0d1322,#0d1322 11px,#101829 11px,#101829 22px);
+  border-radius:18px 18px 0 0;
+}
+.comic.missing figcaption::before{content:"Artwork coming · "; color:var(--gold)}
+.sheet-h{margin:18px 22px 6px; font-size:24px; letter-spacing:-.5px}
+.sheet-lede{margin:0 22px 18px; color:var(--mid); font-size:15px}
+.sheet-s{
+  margin:18px 22px 7px; font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+  color:var(--ice); font-weight:800;
+}
+.sheet-l{margin:0 22px; padding-left:17px; color:var(--mid); font-size:14.5px}
+.sheet-l li{margin:0 0 7px}
+.sheet-l li::marker{color:var(--line2)}
+.act-go{background:#17283a; border-color:var(--ice2); color:var(--ice)}
+.act-go:hover{background:#1d3448}
