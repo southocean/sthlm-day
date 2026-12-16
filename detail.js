@@ -27,26 +27,26 @@ const DETAIL = {
     tutorial:[
       { h:'Standing up',
         panels:[
-          { box:[.1,.05,.9,.96], img:'art/p-st11.webp', sfx:'WHOA!', cap:'Stiff legs lose.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st12.webp', say:'Knees over toes', cap:'Bend deep. Hands low.', weight:1.7 },
-          { box:[.1,.05,.9,.96], img:'art/p-st13.webp', sfx:'WHUMP!', cap:'Fall forwards, not back.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st14.webp', sfx:'HUP', cap:'Hands on the knee. Push.' }
+          { box:[.05,0,.95,1], img:'art/p-st11.webp', sfx:'WHOA!', cap:'Stiff legs lose.' },
+          { box:[.05,0,.95,1], img:'art/p-st12.webp', say:'Knees over toes', cap:'Bend deep. Hands low.', weight:1.7 },
+          { box:[.05,0,.95,1], img:'art/p-st13.webp', sfx:'WHUMP!', cap:'Fall forwards, not back.' },
+          { box:[.05,0,.95,1], img:'art/p-st14.webp', sfx:'HUP', cap:'Hands on the knee. Push.' }
         ],
         alt:'Four panels: stiff legs tipping backwards, a deep bent stance, a forward fall, getting up off one knee.' },
       { h:'Moving',
         panels:[
-          { box:[.1,.05,.9,.96], img:'art/p-st21.webp', cap:'Heels together, toes out.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st22.webp', sfx:'TAP TAP', cap:'March on the spot.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st23.webp', sfx:'SHHK!', cap:'Push sideways, not back.', weight:1.7 },
-          { box:[.1,.05,.9,.96], img:'art/p-st24.webp', sfx:'SWISH', cap:'Feet together. Glide.' }
+          { box:[.05,0,.95,1], img:'art/p-st21.webp', cap:'Heels together, toes out.' },
+          { box:[.05,0,.95,1], img:'art/p-st22.webp', sfx:'TAP TAP', cap:'March on the spot.' },
+          { box:[.05,0,.95,1], img:'art/p-st23.webp', sfx:'SHHK!', cap:'Push sideways, not back.', weight:1.7 },
+          { box:[.05,0,.95,1], img:'art/p-st24.webp', sfx:'SWISH', cap:'Feet together. Glide.' }
         ],
         alt:'Four panels: a V stance, marching on the spot, a sideways push, a long glide.' },
       { h:'Stopping',
         panels:[
-          { box:[.1,.05,.9,.96], img:'art/p-st31.webp', sfx:'EEEK!', cap:'The barrier is not a brake.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st32.webp', sfx:'SKRRSH!', cap:'Toes in, heels wide.', weight:1.7 },
-          { box:[.1,.05,.9,.96], img:'art/p-st33.webp', cap:'Hold it a few metres.' },
-          { box:[.1,.05,.9,.96], img:'art/p-st34.webp', sfx:'TA-DA', cap:'Stopped. On purpose.' }
+          { box:[.05,0,.95,1], img:'art/p-st31.webp', sfx:'EEEK!', cap:'The barrier is not a brake.' },
+          { box:[.05,0,.95,1], img:'art/p-st32.webp', sfx:'SKRRSH!', cap:'Toes in, heels wide.', weight:1.7 },
+          { box:[.05,0,.95,1], img:'art/p-st33.webp', cap:'Hold it a few metres.' },
+          { box:[.05,0,.95,1], img:'art/p-st34.webp', sfx:'TA-DA', cap:'Stopped. On purpose.' }
         ],
         alt:'Four panels: heading for the barrier too fast, a snowplough, slowing, stopped.' }
     ],
