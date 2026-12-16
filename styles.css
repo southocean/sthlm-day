@@ -520,14 +520,13 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
 .cp-cap ~ .cp-sfx{top:auto; bottom:11%}
 .cp-say ~ .cp-sfx{right:5%}
 
-/* ── teaching panels: the words live in the art's empty top band ──
-   A sound effect sitting low covered the boots, which in a lesson about
-   where to put your toes and heels is the one thing that must stay visible. */
-.teach .cp-cap{left:5%; right:auto; max-width:52%; top:4%}
-.teach .cp-sfx,
-.teach .cp-cap ~ .cp-sfx{
-  top:8%; bottom:auto; right:10%; transform:rotate(-5deg); transform-origin:right center;
-  font-size:clamp(10px, 5.8cqw, 17px); -webkit-text-stroke-width:1.8px;
-  text-shadow:2px 2px 0 #11131f; white-space:nowrap;
-}
-.teach .cp-say{bottom:auto; top:21%; left:6%; max-width:56%}
+/* ── teaching panels ───────────────────────────────────────────
+   The caption lives in the art's empty top band, full width and loud.
+   The sound effect stays big and lands where the panel has room: aimed
+   per panel with .at-*, so it never sits on a face or on the blades. */
+.teach .cp-cap{left:6%; right:6%; max-width:none; top:4%}
+.teach .cp-say{bottom:auto; top:22%; left:6%; max-width:56%}
+.cp-sfx.at-bl{left:9%; right:auto; top:auto; bottom:7%; transform:rotate(-9deg)}
+.cp-sfx.at-br{right:9%; left:auto; top:auto; bottom:7%; transform:rotate(-9deg)}
+.cp-sfx.at-ml{left:4%; right:auto; top:50%; bottom:auto; transform:rotate(-13deg)}
+.cp-sfx.at-mr{right:4%; left:auto; top:50%; bottom:auto; transform:rotate(-13deg)}

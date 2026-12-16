@@ -270,7 +270,7 @@
         <img src="${esc(p.img)}" alt="" loading="lazy" style="object-position:${pg[i].pos}">
         ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/(y1-y0)*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
         ${p.say ? `<span class="cp-say">${esc(p.say)}</span>` : ''}
-        ${p.sfx ? `<span class="cp-sfx">${esc(p.sfx)}</span>` : ''}
+        ${p.sfx ? `<span class="cp-sfx${p.fx ? ' at-' + esc(p.fx) : ''}">${esc(p.sfx)}</span>` : ''}
       </div>`;
     }).join('');
     return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
