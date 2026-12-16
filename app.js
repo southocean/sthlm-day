@@ -228,14 +228,29 @@
   /* ── comic pages ────────────────────────────────────────────── */
   // The layout engine returns slanted panel quads. Pick a seed that gives a
   // row-rooted page so it still reads left to right, top to bottom.
+  // How far a page is from a plain grid: the biggest panel over the smallest.
+  function spread(pg, n) {
+    let lo = Infinity, hi = 0;
+    for (let i = 0; i < n; i++) {
+      const q = pg[i].q, xs = q.map(c => c[0]), ys = q.map(c => c[1]);
+      const a = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      if (a < lo) lo = a; if (a > hi) hi = a;
+    }
+    return lo > 0 ? hi / lo : 1;
+  }
   function pageFor(panels, w, h) {
     const spec = panels.map(p => ({ aspect: p.aspect || 1, weight: p.weight || 1, box: p.box }));
+    const opts = { gutter: Math.round(w * .022),
+      slantRows: Math.round(h * .018), slantCols: Math.round(w * .016) };
+    let best = null, bestSpread = 0;
     for (let seed = 1; seed < 60; seed++) {
-      const pg = ComicLayout.layout(spec, w, h, { seed, gutter: Math.round(w * .022),
-        slantRows: Math.round(h * .018), slantCols: Math.round(w * .016) });
-      if (pg && String(pg.id)[0] === 'R') return pg;
+      const pg = ComicLayout.layout(spec, w, h, { seed, ...opts });
+      if (!pg || String(pg.id)[0] !== 'R') continue;          // row-rooted so it reads left to right
+      const sp = spread(pg, panels.length);
+      if (sp > bestSpread) { best = pg; bestSpread = sp; }
+      if (sp >= 2.2) return pg;                               // uneven enough, take it
     }
-    return ComicLayout.layout(spec, w, h, { seed: 1, gutter: Math.round(w * .022) });
+    return best || ComicLayout.layout(spec, w, h, { seed: 1, gutter: opts.gutter });
   }
 
   function comicHTML(d) {
@@ -283,6 +298,38 @@
       </div>`).join('');
   }
 
+  /* ── the tutorial: comic pages you step through ─────────────── */
+  function tutorialHTML(pages) {
+    return `<section class="tut" data-at="0">
+      <div class="tut-top">
+        <h3 class="sheet-s">${esc(pages[0].h)}</h3>
+        <span class="tut-of">1 / ${pages.length}</span>
+      </div>
+      <div class="tut-stage">${comicHTML(pages[0])}</div>
+      <div class="tut-nav">
+        <button class="ghost tut-prev" disabled>Back</button>
+        <span class="tut-dots">${pages.map((_, i) =>
+          `<i class="tut-dot${i ? '' : ' on'}"></i>`).join('')}</span>
+        <button class="ghost tut-next">Next</button>
+      </div>
+    </section>`;
+  }
+  function wireTutorial(pages) {
+    const sec = $('.tut'); if (!sec) return;
+    const go = n => {
+      n = Math.max(0, Math.min(pages.length - 1, n));
+      sec.dataset.at = n;
+      sec.querySelector('.sheet-s').textContent = pages[n].h;
+      sec.querySelector('.tut-of').textContent = `${n + 1} / ${pages.length}`;
+      sec.querySelector('.tut-stage').innerHTML = comicHTML(pages[n]);   // replays the panel reveal
+      sec.querySelectorAll('.tut-dot').forEach((d, i) => d.classList.toggle('on', i === n));
+      sec.querySelector('.tut-prev').disabled = n === 0;
+      sec.querySelector('.tut-next').disabled = n === pages.length - 1;
+    };
+    sec.querySelector('.tut-prev').onclick = () => go(+sec.dataset.at - 1);
+    sec.querySelector('.tut-next').onclick = () => go(+sec.dataset.at + 1);
+  }
+
   function openSheet(id) {
     const d = detailFor(id); if (!d) return;
     $('#sheetBody').innerHTML = `
@@ -292,7 +339,14 @@
       ${d.check ? checklist(d.check) : ''}
       ${(d.sections || []).map(sec => `
         <h3 class="sheet-s">${esc(sec.h)}</h3>
-        <ul class="sheet-l">${sec.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`;
+        <ul class="sheet-l">${sec.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
+      ${d.tutorial ? `<h2 class="sheet-h2">None of us can skate</h2>${tutorialHTML(d.tutorial)}` : ''}
+      ${d.videos ? `<h3 class="sheet-s">If you want to watch someone do it</h3>
+        <ul class="vids">${d.videos.map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">
+          <span class="v-play" aria-hidden="true">▶</span>
+          <span class="v-t">${esc(v.t)}</span>
+          <span class="v-m">${esc(v.by)} · ${esc(v.len)}</span></a></li>`).join('')}</ul>` : ''}`;
+    if (d.tutorial) wireTutorial(d.tutorial);
     $('#sheet').showModal();
     $('#sheet').scrollTop = 0;
   }

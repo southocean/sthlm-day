@@ -425,24 +425,24 @@ body.flash{animation:flash .9s ease-out}
 .page{position:relative; width:calc(100% + 40px); margin:0 -20px 18px; background:#0d1424; border-radius:12px; overflow:hidden}
 .page svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 .page svg polygon{fill:none; stroke:#0b0e18; stroke-width:5; vector-effect:non-scaling-stroke; stroke-linejoin:round}
-.cp{position:absolute; overflow:hidden; opacity:0; animation:pop .5s cubic-bezier(.2,1.3,.4,1) var(--d) forwards}
+.cp{position:absolute; overflow:hidden; container-type:inline-size; opacity:0; animation:pop .5s cubic-bezier(.2,1.3,.4,1) var(--d) forwards}
 .cp img{width:100%; height:100%; object-fit:cover; display:block}
 @keyframes pop{from{opacity:0; transform:scale(.86) rotate(-1.5deg)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){ .cp{opacity:1; animation:none} }
 .cp-cap{
   position:absolute; left:9%; right:9%; padding:5px 8px;
   background:#fff6c9; border:2px solid #11131f; box-shadow:3px 3px 0 #11131f;
-  color:#14192a; font:700 clamp(7.5px,1.55vw,11px)/1.3 "Segoe UI", system-ui, sans-serif;
+  color:#14192a; font:700 clamp(7.5px,5.4cqw,12px)/1.28 "Segoe UI", system-ui, sans-serif;
 }
 .cp-say{
   position:absolute; left:8%; bottom:12%; max-width:72%; padding:3px 8px; border-radius:11px;
   background:#fdfdf7; border:2px solid #11131f; box-shadow:2px 2px 0 #11131f;
-  color:#14192a; font:800 clamp(7.5px,1.6vw,11.5px)/1.25 "Segoe UI", system-ui, sans-serif;
+  color:#14192a; font:800 clamp(7.5px,5.6cqw,12px)/1.25 "Segoe UI", system-ui, sans-serif;
 }
 .cp-sfx{
   position:absolute; right:7%; top:14%; transform:rotate(-13deg);
   color:#ffd23f; -webkit-text-stroke:2.5px #11131f; paint-order:stroke fill;
-  font:900 clamp(13px,3.4vw,27px)/1 "Arial Black", Impact, sans-serif; letter-spacing:.5px;
+  font:900 clamp(12px,13cqw,30px)/1 "Arial Black", Impact, sans-serif; letter-spacing:.5px;
   text-shadow:3px 4px 0 #11131f;
 }
 
@@ -467,3 +467,55 @@ body.flash{animation:flash .9s ease-out}
 .ck-i span, .ck-i a{overflow-wrap:anywhere; min-width:0}
 .adm .ck{margin:0}
 .adm .ck-i:first-child{border-top:0}
+
+/* ── desktop: the map goes back to its own column on the right ─ */
+@media (min-width:960px){
+  :root{--maxw:1120px}
+  main{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:28px; align-items:start;
+  }
+  .hero{grid-column:1 / -1}
+  .plansec{grid-column:1; grid-row:2}
+  #adminZone{grid-column:1; grid-row:3}
+  .mapsec{grid-column:2; grid-row:2 / span 2; position:sticky; top:68px; margin:0}
+  .foot{grid-column:1 / -1}
+  #map{height:clamp(320px, 56vh, 540px)}
+}
+
+/* A classic 17 px scrollbar was eating the sheet's right padding, which is why
+   the close button read as 13 px from the top and 28 px from the right. */
+dialog#sheet{scrollbar-width:none}
+dialog#sheet::-webkit-scrollbar{width:0; height:0}
+.sheet-x{margin:12px -8px 0 0}
+
+/* ── the skating tutorial: comic pages you step through ─────── */
+.sheet-h2{font-size:1.05rem; margin:30px 0 2px; letter-spacing:.01em}
+.tut{margin:10px 0 4px}
+.tut-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+.tut-top .sheet-s{margin:0}
+.tut-of{font-size:.78rem; color:var(--dim); font-variant-numeric:tabular-nums; flex:none}
+.tut-stage{margin-top:8px}
+.tut-nav{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
+.tut-nav .ghost{min-width:84px; min-height:44px}
+.tut-nav .ghost[disabled]{opacity:.35; pointer-events:none}
+.tut-dots{display:flex; gap:7px}
+.tut-dot{width:7px; height:7px; border-radius:50%; background:#33405c; transition:background .2s, transform .2s}
+.tut-dot.on{background:var(--ice); transform:scale(1.35)}
+
+/* ── the videos ─────────────────────────────────────────────── */
+.vids{list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px}
+.vids a{display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto;
+  column-gap:12px; align-items:center; text-decoration:none; color:inherit;
+  padding:11px 14px; border:1px solid var(--line); border-radius:12px; background:#121a2b}
+.vids a:hover{border-color:#31466c}
+.v-play{grid-row:1 / span 2; font-size:.82rem; color:var(--ice);
+  width:30px; height:30px; display:grid; place-items:center;
+  border:1px solid #31466c; border-radius:50%}
+.v-t{font-weight:600; font-size:.92rem}
+.v-m{font-size:.78rem; color:var(--dim)}
+
+/* The sound effect sat in the same band as the caption, so in a small panel
+   it landed on top of the words. With a caption present it goes low instead. */
+.cp-cap ~ .cp-sfx{top:auto; bottom:11%}
+.cp-say ~ .cp-sfx{right:5%}
