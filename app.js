@@ -253,7 +253,7 @@
     return best || ComicLayout.layout(spec, w, h, { seed: 1, gutter: opts.gutter });
   }
 
-  function comicHTML(d) {
+  function comicHTML(d, cls) {
     if (!d.panels || !window.ComicLayout) return '';
     const W = 1000, H = 1240;
     const pg = pageFor(d.panels, W, H);
@@ -273,7 +273,7 @@
         ${p.sfx ? `<span class="cp-sfx">${esc(p.sfx)}</span>` : ''}
       </div>`;
     }).join('');
-    return `<figure class="page" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
+    return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
       ${cells}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${frames.join('')}</svg>
     </figure>`;
@@ -305,7 +305,7 @@
         <h3 class="sheet-s">${esc(pages[0].h)}</h3>
         <span class="tut-of">1 / ${pages.length}</span>
       </div>
-      <div class="tut-stage">${comicHTML(pages[0])}</div>
+      <div class="tut-stage">${comicHTML(pages[0], 'teach')}</div>
       <div class="tut-nav">
         <button class="ghost tut-prev" disabled>Back</button>
         <span class="tut-dots">${pages.map((_, i) =>
@@ -321,7 +321,7 @@
       sec.dataset.at = n;
       sec.querySelector('.sheet-s').textContent = pages[n].h;
       sec.querySelector('.tut-of').textContent = `${n + 1} / ${pages.length}`;
-      sec.querySelector('.tut-stage').innerHTML = comicHTML(pages[n]);   // replays the panel reveal
+      sec.querySelector('.tut-stage').innerHTML = comicHTML(pages[n], 'teach');   // replays the panel reveal
       sec.querySelectorAll('.tut-dot').forEach((d, i) => d.classList.toggle('on', i === n));
       sec.querySelector('.tut-prev').disabled = n === 0;
       sec.querySelector('.tut-next').disabled = n === pages.length - 1;
