@@ -68,15 +68,6 @@
     c <= 57 ? ['Drizzle', '🌦️'] : c <= 67 ? ['Rain', '🌧️'] : c <= 77 ? ['Snow', '🌨️'] :
     c <= 82 ? ['Showers', '🌧️'] : c <= 86 ? ['Snow showers', '🌨️'] : ['Thunder', '⛈️'];
 
-  function dressFor(w) {
-    const wet = w.precip > 0.2 || (w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 82);
-    if (w.max < -5) return 'Thermals, cover your ears.';
-    if (w.max < 0)  return w.snow > 0.5 ? 'Boots with grip.' : 'Hat and gloves.';
-    if (w.max < 6 && wet) return 'Wet cold. Waterproof on top, gloves.';
-    if (w.max < 6)  return 'Dry cold. Gloves.';
-    return wet ? 'Mild and wet. Waterproof on top.' : 'Mild for December.';
-  }
-
   async function loadWeather() {
     const el = $('#wx');
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${DAY.lat}&longitude=${DAY.lng}` +
@@ -95,8 +86,8 @@
     el.hidden = false;
     el.innerHTML = `<span class="wx-ico">${ico}</span>
       <b>${Math.round(w.min)}&deg; to ${Math.round(w.max)}&deg;</b>
-      <span class="wx-mid">${esc(label.toLowerCase())} · ${Math.round(w.wind)} km/h</span>
-      <span class="wx-tip">${esc(dressFor(w))}</span>`;
+      <span class="wx-mid">${esc(label.toLowerCase())} · ${Math.round(w.wind)} km/h${
+        w.precip > 0 ? ' · ' + (Math.round(w.precip * 10) / 10) + ' mm' : ''}</span>`;
   }
 
   /* ── transport ──────────────────────────────────────────────── */
@@ -357,12 +348,9 @@
   let map, markers = {}, stnMarks = [], transit = [];
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
 
-  // The ? lands somewhere different and wrong every time the page loads, far
-  // from the real place. It is a joke, not a clue, so nobody plans around it.
-  const DECOY = (() => {
-    const a = Math.random() * Math.PI * 2, r = 0.055 + Math.random() * 0.03;
-    return [59.3326 + Math.sin(a) * r, 18.0649 + Math.cos(a) * r * 1.9];
-  })();
+  // The ? sits out in Bromma: right direction, wrong place, about 2.5 km from
+  // the door. Enough to plan a direction, not enough to name the venue.
+  const DECOY = [59.3400, 17.9300];
   const pinAt = s => s.lat != null ? [s.lat, s.lng] : DECOY;
 
   function pinIcon(s) {
@@ -377,7 +365,7 @@
     stnMarks.forEach(l => map.removeLayer(l)); stnMarks = [];
     routes.forEach(r => {
       if (r.mask && !open()) return;           // a masked route is not on the map at all
-      if (r.from && (!from || from.id !== r.from)) return;
+      if (r.from) return;                      // intercity: the row covers it
       r.legs.forEach(lg => {
         if (!lg.via || lg.via.length < 2) return;
         const pts = lg.via.map(k => STN[k]).filter(Boolean);
@@ -413,7 +401,7 @@
   function fitAll(animate) {
     const b = L.latLngBounds(stops.map(pinAt));
     routes.forEach(r => {
-      if ((r.mask && !open()) || (r.from && (!from || from.id !== r.from))) return;
+      if ((r.mask && !open()) || r.from) return;
       r.legs.forEach(lg => (lg.via || []).forEach(k => STN[k] && b.extend(STN[k])));
     });
     map.fitBounds(b, { padding:[28,28], animate: !!animate });
@@ -433,7 +421,7 @@
   function renderLegend() {
     const seen = new Map();
     routes.forEach(r => {
-      if ((r.mask && !open()) || (r.from && (!from || from.id !== r.from))) return;
+      if ((r.mask && !open()) || r.from) return;
       r.legs.forEach(lg => { if (lg.via && lg.mode !== 'walk' && !seen.has(lg.line)) seen.set(lg.line, lg); });
     });
     $('#legend').innerHTML = [...seen.values()].map(lg =>
