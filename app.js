@@ -348,8 +348,8 @@
   let map, markers = {}, stnMarks = [], transit = [];
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
 
-  // The ? sits out in Bromma: right direction, wrong place, about 2.5 km from
-  // the door. Enough to plan a direction, not enough to name the venue.
+  // Where the ? sits. Close enough to point a direction, nowhere near enough
+  // to name anything. The real one is in the blobs.
   const DECOY = [59.3400, 17.9300];
   const pinAt = s => s.lat != null ? [s.lat, s.lng] : DECOY;
 
