@@ -85,14 +85,6 @@ const FAQ = [
 // so the lines are schematic, not a GPS trace of the track.
 const STN = {
   tcentralen:   [59.33201, 18.06161],
-  fridhemsplan: [59.33295, 18.03105],
-  kristineberg: [59.33256, 18.00411],
-  alvik:        [59.33340, 17.98158],
-  johannesfred: [59.34275, 17.96972],
-  nulvsunda:    [59.35028, 17.96206],
-  essingen:     [59.32477, 17.99306],
-  grondal:      [59.31583, 18.01064],
-  trekanten:    [59.31420, 18.01811],
   liljeholmen:  [59.31078, 18.02381],
   midsommar:    [59.30161, 18.01100],
   telefonplan:  [59.29836, 17.99820],

@@ -460,6 +460,9 @@
     let d; try { d = decode(); } catch { toast('Could not open that.'); return; }
     try { sessionStorage.setItem('sd_admin', '1'); } catch {}
     revealed = true;
+    // the stations that only the hidden routes touch travel inside the blob too,
+    // so they are not sitting in data.js for anyone who opens view-source
+    if (d.stations) Object.assign(STN, d.stations);
     rebuildRoutes(d.routes);
 
     // fold the real stop into the plan
