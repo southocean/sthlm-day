@@ -520,13 +520,26 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
 .cp-cap ~ .cp-sfx{top:auto; bottom:11%}
 .cp-say ~ .cp-sfx{right:5%}
 
-/* ── teaching panels ───────────────────────────────────────────
-   The caption lives in the art's empty top band, full width and loud.
-   The sound effect stays big and lands where the panel has room: aimed
-   per panel with .at-*, so it never sits on a face or on the blades. */
+/* ── sound effects live above the whole page ───────────────────
+   Inside a panel they were cut by its clip-path. In their own layer they
+   can lie across a gutter and over a neighbour, which is where the punch
+   comes from: nothing a reader can see is ever half a word. */
+.page{container-type:inline-size}
+.fx-layer{position:absolute; inset:0; pointer-events:none; z-index:4}
+.fx-layer .cp-sfx{
+  position:absolute; right:auto; bottom:auto; white-space:nowrap;
+  transform:translate(var(--tx,-50%),-50%) rotate(-9deg);
+  color:#ffd23f; -webkit-text-stroke:2.5px #11131f; paint-order:stroke fill;
+  font-family:"Arial Black", Impact, sans-serif; font-weight:900; line-height:1;
+  letter-spacing:.5px; text-shadow:3px 4px 0 #11131f;
+  opacity:0; animation:shout .42s cubic-bezier(.2,1.5,.4,1) var(--d) forwards;
+}
+@keyframes shout{from{opacity:0; transform:translate(var(--tx,-50%),-50%) rotate(-9deg) scale(.4)}
+                 to{opacity:1; transform:translate(var(--tx,-50%),-50%) rotate(-9deg) scale(1)}}
+.fx-layer .cp-sfx.fx-l{--tx:-6%}
+.fx-layer .cp-sfx.fx-r{--tx:-94%}
+@media (prefers-reduced-motion:reduce){ .fx-layer .cp-sfx{opacity:1; animation:none} }
+
+/* ── teaching panels: caption in the art's empty top band ───── */
 .teach .cp-cap{left:6%; right:6%; max-width:none; top:4%}
 .teach .cp-say{bottom:auto; top:22%; left:6%; max-width:56%}
-.cp-sfx.at-bl{left:9%; right:auto; top:auto; bottom:7%; transform:rotate(-9deg)}
-.cp-sfx.at-br{right:9%; left:auto; top:auto; bottom:7%; transform:rotate(-9deg)}
-.cp-sfx.at-ml{left:4%; right:auto; top:50%; bottom:auto; transform:rotate(-13deg)}
-.cp-sfx.at-mr{right:4%; left:auto; top:50%; bottom:auto; transform:rotate(-13deg)}

@@ -253,29 +253,47 @@
     return best || ComicLayout.layout(spec, w, h, { seed: 1, gutter: opts.gutter });
   }
 
+  // Where a sound effect sits inside its panel, as a fraction of the panel box.
+  const FX_AT = { bl:[.22,.86], br:[.78,.86], ml:[.17,.55], mr:[.83,.55],
+                  tl:[.25,.15], tr:[.75,.15], c:[.5,.5] };
+
   function comicHTML(d, cls) {
     if (!d.panels || !window.ComicLayout) return '';
     const W = 1000, H = 1240;
     const pg = pageFor(d.panels, W, H);
-    const frames = [];
+    const frames = [], shouts = [];
     const cells = d.panels.map((p, i) => {
       const q = pg[i].q;                                   // corners in % of the page
       const xs = q.map(c => c[0]), ys = q.map(c => c[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const poly = q.map(c => `${((c[0]-x0)/(x1-x0)*100).toFixed(2)}% ${((c[1]-y0)/(y1-y0)*100).toFixed(2)}%`).join(',');
+      const w = x1 - x0, h = y1 - y0;
+      const poly = q.map(c => `${((c[0]-x0)/w*100).toFixed(2)}% ${((c[1]-y0)/h*100).toFixed(2)}%`).join(',');
       frames.push(`<polygon points="${q.map(c => c[0].toFixed(2) + ',' + c[1].toFixed(2)).join(' ')}"/>`);
+      // A sound effect belongs on top of the page, gutters included, never cut
+      // by its own panel: it lives in an overlay, placed from the panel's box.
+      if (p.sfx) {
+        const [fx, fy] = FX_AT[p.fx] || FX_AT.br;
+        const px = x0 + fx * w, py = y0 + fy * h;
+        // Near a page edge it grows inward, so it can cross a gutter without
+        // ever running off the page and losing a letter.
+        const side = px < 32 ? ' fx-l' : px > 68 ? ' fx-r' : '';
+        const size = Math.max(4.2, Math.min(9.5, w * 0.155));
+        shouts.push(`<span class="cp-sfx${side}" style="left:${px.toFixed(2)}%;
+          top:${py.toFixed(2)}%; font-size:${size.toFixed(2)}cqw;
+          --d:${i * 460 + 240}ms">${esc(p.sfx)}</span>`);
+      }
       const bottomLeftY = Math.max(q[0][1], q[1][1]);       // caption clears a slanted top edge
-      return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${x1-x0}%;height:${y1-y0}%;
+      return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${w}%;height:${h}%;
           clip-path:polygon(${poly});--d:${i * 460}ms">
         <img src="${esc(p.img)}" alt="" loading="lazy" style="object-position:${pg[i].pos}">
-        ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/(y1-y0)*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
+        ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
         ${p.say ? `<span class="cp-say">${esc(p.say)}</span>` : ''}
-        ${p.sfx ? `<span class="cp-sfx${p.fx ? ' at-' + esc(p.fx) : ''}">${esc(p.sfx)}</span>` : ''}
       </div>`;
     }).join('');
     return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
       ${cells}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${frames.join('')}</svg>
+      <div class="fx-layer">${shouts.join('')}</div>
     </figure>`;
   }
 
