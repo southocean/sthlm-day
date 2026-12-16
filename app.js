@@ -273,7 +273,7 @@
   function checklist(groups) {
     let done = {};
     try { done = JSON.parse(localStorage.getItem('sd_check') || '{}'); } catch {}
-    return groups.map(g => `<div class="ck"><h3 class="sheet-s">${esc(g.h)}</h3>
+    return groups.map(g => `<div class="ck">${g.h ? `<h3 class="sheet-s">${esc(g.h)}</h3>` : ''}
       ${g.items.map(it => { const k = checkKey(it); return `<label class="ck-i${done[k] ? ' on' : ''}">
         <input type="checkbox" data-ck="${esc(k)}"${done[k] ? ' checked' : ''}><span>${esc(it)}</span></label>`; }).join('')}
       </div>`).join('');
@@ -294,7 +294,7 @@
   }
   $('#sheetX').onclick = () => $('#sheet').close();
   $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').close(); });
-  $('#sheet').addEventListener('change', e => {
+  document.addEventListener('change', e => {
     const cb = e.target.closest('[data-ck]'); if (!cb) return;
     let done = {}; try { done = JSON.parse(localStorage.getItem('sd_check') || '{}'); } catch {}
     done[cb.dataset.ck] = cb.checked;
@@ -547,19 +547,18 @@
   const linkify = s => esc(s).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 
   function renderAdmin(d) {
+    const rows = r => `<table><tbody>${r.map(([a, b]) =>
+      `<tr><td>${esc(a)}</td><td>${linkify(b)}</td></tr>`).join('')}</tbody></table>`;
     const z = $('#adminZone'); z.hidden = false;
     z.innerHTML = `
-      <h2 class="sec">Organisers only</h2>
+      <h2 class="sec">Run sheet</h2>
       <div class="adm-bar"><span class="adm-badge">unlocked</span>
         <button class="ghost" id="lockBtn">Lock again</button></div>
-      <div class="adm"><h3>${esc(d.runup.title)}</h3><p class="adm-sub">${esc(d.intro)}</p>
-        <table><tbody>${d.runup.rows.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
-      <div class="adm"><h3>Hard deadlines</h3>
-        <table><tbody>${d.deadlines.map(([t, x]) => `<tr><td>${esc(t)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>
-      <div class="adm"><h3>If it slips</h3><ul>${d.levers.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div class="adm"><h3>Still to do</h3><ul>${d.todo.map(x => `<li>${linkify(x)}</li>`).join('')}</ul></div>
-      <div class="adm"><h3>Notes</h3><ul>
-        <li>${esc(d.cover)}</li><li>${esc(d.walk || '')}</li><li>${esc(d.decoy || '')}</li></ul></div>`;
+      <div class="adm">${rows(d.run)}</div>
+      <div class="adm"><h3>Fixed</h3>${rows(d.fixed)}</div>
+      <div class="adm"><h3>Venue</h3>${rows(d.venue)}</div>
+      <div class="adm"><h3>To do</h3>${checklist([{ h:'', items:d.todo }])}</div>
+      <div class="adm"><h3>Notes</h3><ul>${d.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
     $('#lockBtn').onclick = relock;
   }
 

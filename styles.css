@@ -463,3 +463,6 @@ body.flash{animation:flash .9s ease-out}
 /* long links and Swedish compounds were pushing the admin tables past the edge */
 .adm table{width:100%; table-layout:fixed}
 .adm td, .adm li{overflow-wrap:anywhere}
+.ck-i span, .ck-i a{overflow-wrap:anywhere; min-width:0}
+.adm .ck{margin:0}
+.adm .ck-i:first-child{border-top:0}
