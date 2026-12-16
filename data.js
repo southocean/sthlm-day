@@ -22,7 +22,7 @@ const STOPS = [
     addr:'T-Centralen, Klarabergsgatan, Stockholm',
     lat:59.33189, lng:18.06094,
     blurb:'Everybody lands here. Ten minutes and then we walk, so do not be the person still buying a coffee at ten past.',
-    chips:['Uppsala crew: eat at home, take a train that gets in before 13:00', 'Metro, bus and all trains', 'Toilets before we start']
+    chips:['Uppsala crew: pendeltåg 40, it takes 56 min', 'Pendeltåg arrives at Stockholm City, straight up into T-Centralen', 'Toilets before we start']
   },
   {
     id:'ice', short:'Skating', n:2, kind:'ice',
@@ -78,4 +78,59 @@ const FAQ = [
   { q:'Can I leave early?', a:'Any time before 14:30, or after 17:15. Not in between, you will be somewhere that is hard to leave halfway.' },
   { q:'What is the detour?', a:'Not telling. It is indoors, it is warm, it is about 20 minutes away by car, it costs you nothing and you are back by 17:15. You can plan your evening around that.' },
   { q:'Is this a surprise party?', a:'What an odd question.' }
+];
+
+// ── transport ────────────────────────────────────────────────────────────────
+// Station coordinates from OpenStreetMap. The map draws these station to station,
+// so the lines are schematic, not a GPS trace of the track.
+const STN = {
+  tcentralen:   [59.33201, 18.06161],
+  fridhemsplan: [59.33295, 18.03105],
+  kristineberg: [59.33256, 18.00411],
+  alvik:        [59.33340, 17.98158],
+  johannesfred: [59.34275, 17.96972],
+  nulvsunda:    [59.35028, 17.96206],
+  essingen:     [59.32477, 17.99306],
+  grondal:      [59.31583, 18.01064],
+  trekanten:    [59.31420, 18.01811],
+  liljeholmen:  [59.31078, 18.02381],
+  midsommar:    [59.30161, 18.01100],
+  telefonplan:  [59.29836, 17.99820],
+  hagerstens:   [59.29500, 17.97792],
+  vastertorp:   [59.29132, 17.96669],
+  rink:         [59.33145, 18.07165]
+};
+
+// mode: walk | metro | tram | pendel
+// every: [min, max] minutes between departures. Typical service, NOT a timetable:
+// always check the SL app on the day. Waiting time is counted as 1 min at best and
+// a full headway at worst, which is what gives each route its fast and slow figure.
+const ROUTES = [
+  {
+    id:'to-town', before:'meet',
+    title:'Uppsala to town', from:'Uppsala C', to:'T-Centralen',
+    legs:[
+      { mode:'pendel', line:'40', from:'Uppsala C', to:'Stockholm City', mins:56, every:[30,30],
+        note:'Needs the Uppsala add-on on top of an SL ticket.' },
+      { mode:'walk', from:'Stockholm City', to:'T-Centralen, main hall', mins:4,
+        note:'Same building, just up the escalators.' }
+    ]
+  },
+  {
+    id:'to-rink', after:'meet',
+    title:'To the rink', from:'T-Centralen', to:'Kungsträdgården',
+    legs:[ { mode:'walk', from:'T-Centralen', to:'Jussi Björlings allé 10', mins:10,
+             via:['tcentralen','rink'] } ]
+  },
+  {
+    id:'join-dinner', extra:true,
+    title:'Joining dinner straight from town', from:'T-Centralen', to:'Västertorp',
+    legs:[
+      { mode:'metro', line:'14', colour:'red', from:'T-Centralen', to:'Västertorp',
+        dir:'towards Fruängen', stops:9, mins:16, every:[7,10],
+        via:['tcentralen','liljeholmen','midsommar','telefonplan','hagerstens','vastertorp'] },
+      { mode:'walk', from:'Västertorp station', to:'the door', mins:2,
+        note:'The flat is 110 metres from the platform.' }
+    ]
+  }
 ];

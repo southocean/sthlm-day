@@ -11,6 +11,85 @@
   const KIND_COLOR = { meet:'#7fd8ee', eat:'#7fd49a', ice:'#bfe9f6', mystery:'#e9b85c', home:'#f08a5d' };
   const KIND_LABEL = { meet:'Meeting point', eat:'Food', ice:'On the ice', mystery:'Not telling', home:'Dinner' };
 
+  /* ── transport ───────────────────────────────────────────────────────────
+     A route is a list of legs. Each transit leg knows how often it runs, so the
+     total is a range: best case you wait a minute, worst case you wait a whole
+     headway. That range is what drives the "leave by" line. */
+  const MODE = {
+    walk:   { col:'#8fa2c4', ico:'🚶', dash:'4 5' },
+    metro:  { col:'#2e9e4f', ico:'Ⓜ' },
+    tram:   { col:'#e8862a', ico:'🚊' },
+    pendel: { col:'#e0699e', ico:'🚆' }
+  };
+  const LINECOL = { green:'#2e9e4f', red:'#d9443a', blue:'#2a7fd4', tvar:'#e8862a', pendel:'#e0699e' };
+  const legCol = lg => LINECOL[lg.colour] || (MODE[lg.mode] || MODE.walk).col;
+
+  const hhmm = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+  const clock = m => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+  // fast = catch everything, slow = miss everything
+  function totals(r) {
+    let fast = 0, slow = 0;
+    r.legs.forEach(lg => {
+      fast += lg.mins; slow += lg.mins;
+      // A half-hourly service is something you plan around, not something you wait
+      // out, so only turn-up-and-go frequencies add worst-case waiting to the total.
+      if (lg.mode !== 'walk' && lg.every && lg.every[1] < 20) { fast += 1; slow += lg.every[1]; }
+    });
+    return { fast, slow };
+  }
+
+  let routes = [];
+  const rebuildRoutes = extra => { routes = (typeof ROUTES !== 'undefined' ? ROUTES : []).concat(extra || []); };
+
+  function routeCard(r) {
+    const t = totals(r);
+    const first = r.legs[0], last = r.legs[r.legs.length - 1];
+    const g = 'https://www.google.com/maps/dir/?api=1&travelmode=transit' +
+      '&origin=' + encodeURIComponent((first.from || '') + ', Stockholm') +
+      '&destination=' + encodeURIComponent((last.to || '') + ', Stockholm');
+    const leaveBy = r.beBy
+      ? `<div class="leaveby">
+           <span class="lb-k">Leave by</span>
+           <b>${clock(hhmm(r.beBy) - t.slow)}</b>
+           <span class="lb-n">to be at ${esc(r.beByLabel || r.to)} by ${esc(r.beBy)} even if you miss every connection.
+             Catch them all and ${clock(hhmm(r.beBy) - t.fast)} is enough.</span>
+         </div>` : '';
+    return `
+      <div class="route" data-route="${esc(r.id)}">
+        <div class="route-head">
+          <b>${esc(r.title)}</b>
+          <span class="route-tot">${t.fast === t.slow ? t.fast : t.fast + ' to ' + t.slow} min</span>
+        </div>
+        <ol class="legs">
+          ${r.legs.map(lg => {
+            const m = MODE[lg.mode] || MODE.walk;
+            const badge = lg.line
+              ? `<span class="line" style="background:${legCol(lg)}">${esc(lg.line)}</span>`
+              : `<span class="line line-walk">${m.ico}</span>`;
+            const bits = [];
+            if (lg.stops) bits.push(`${lg.stops} stops`);
+            bits.push(`${lg.mins} min`);
+            if (lg.every) bits.push(lg.every[0] === lg.every[1]
+              ? `every ${lg.every[0]} min` : `every ${lg.every[0]} to ${lg.every[1]} min`);
+            return `<li class="leg">
+              ${badge}
+              <div class="leg-b">
+                <span class="leg-t">${esc(lg.from)} <i>to</i> ${esc(lg.to)}${
+                  lg.dir ? ` <em>· ${esc(lg.dir)}</em>` : ''}</span>
+                <span class="leg-m">${bits.join(' · ')}</span>
+                ${lg.note ? `<span class="leg-n">${esc(lg.note)}</span>` : ''}
+              </div></li>`;
+          }).join('')}
+        </ol>
+        ${leaveBy}
+        <div class="route-foot">
+          <a class="act" href="${g}" target="_blank" rel="noopener">Live times in Maps</a>
+          <span class="route-warn">Frequencies are typical, not a timetable. Check the SL app on the day.</span>
+        </div>
+      </div>`;
+  }
+
   // Working copy of the plan. unlock() swaps the masked stop for the real one.
   const stops = STOPS.map(s => ({ ...s }));
   const byId  = Object.fromEntries(stops.map(s => [s.id, s]));
@@ -45,6 +124,7 @@
   function renderTimeline() {
     const rows = [];
     stops.forEach(s => {
+      routes.filter(r => r.before === s.id).forEach(r => rows.push(`<li class="rwrap">${routeCard(r)}</li>`));
       const masked = s.kind === 'mystery' && !revealed;
       const map = gmaps(s);
       rows.push(`
@@ -69,11 +149,18 @@
             <span class="branch-ico" aria-hidden="true">${esc(b.icon || '')}</span>
             <div><b>${esc(b.title)}</b><span>${esc(b.text)}</span></div>
           </li>`));
-      const hop = HOPS.find(h => h.after === s.id);
-      if (hop && hop.mins > 0) rows.push(
-        `<li class="hop"><b>${hop.mins} min</b> ${esc(hop.text)}</li>`);
+      const r = routes.find(x => x.after === s.id);
+      if (r) rows.push(`<li class="rwrap">${routeCard(r)}</li>`);
+      else {
+        const hop = HOPS.find(h => h.after === s.id);
+        if (hop && hop.mins > 0) rows.push(
+          `<li class="hop"><b>${hop.mins} min</b> ${esc(hop.text)}</li>`);
+      }
     });
     $('#tl').innerHTML = rows.join('');
+    const ex = routes.filter(r => r.extra);
+    $('#extras').innerHTML = ex.length
+      ? `<h2 class="sec">Getting around</h2>${ex.map(routeCard).join('')}` : '';
     $$('#tl .stop').forEach(el => {
       el.addEventListener('click', e => {
         if (e.target.closest('a')) return;
@@ -86,7 +173,7 @@
   }
 
   /* ── map ─────────────────────────────── */
-  let map, markers = {}, vagueCircle = null, line = null;
+  let map, markers = {}, vagueCircle = null, line = null, transit = [];
   // Plain OSM tiles, darkened with a CSS filter on the tile pane only, so no API key
   // is needed and the markers and lines keep their real colours.
   const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -118,6 +205,25 @@
   // the map. Recomputed on every zoom, because what overlaps depends on the zoom.
   const SPREAD_PX = 30;
   let spokes = [], anchors = [];
+
+  function drawTransit() {
+    transit.forEach(l => map.removeLayer(l)); transit = [];
+    routes.forEach(r => r.legs.forEach(lg => {
+      if (!lg.via || lg.via.length < 2) return;
+      const pts = lg.via.map(k => STN[k]).filter(Boolean);
+      if (pts.length < 2) return;
+      const walk = lg.mode === 'walk';
+      transit.push(L.polyline(pts, {
+        color: legCol(lg), weight: walk ? 2 : 4, opacity: walk ? .8 : .85,
+        dashArray: walk ? '3 6' : null, lineCap: 'round', lineJoin: 'round', interactive: true
+      }).addTo(map).bindPopup(
+        `<b>${esc(lg.line ? 'Line ' + lg.line : 'Walk')}</b>${esc(lg.from)} to ${esc(lg.to)}<br>` +
+        esc(`${lg.mins} min` + (lg.every ? ` · every ${lg.every[0]} to ${lg.every[1]} min` : ''))));
+      if (!walk) pts.slice(1, -1).forEach(p => transit.push(L.circleMarker(p, {
+        radius: 3, color: '#0b1020', weight: 1.5, fillColor: legCol(lg), fillOpacity: 1, interactive: false
+      }).addTo(map)));
+    }));
+  }
 
   function clearSpread() {
     spokes.forEach(l => map.removeLayer(l)); spokes = [];
@@ -184,12 +290,15 @@
       pts.push([s.lat, s.lng]);
     });
 
-    line = L.polyline(pts, { color: '#49b9d8', weight: 2, opacity: .45, dashArray: '2 8', interactive: false }).addTo(map);
+    line = L.polyline(pts, { color: '#49b9d8', weight: 2, opacity: .22, dashArray: '2 8', interactive: false }).addTo(map);
+    drawTransit();
     spread();
   }
 
   function fitAll(animate) {
     const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
+    routes.forEach(r => r.legs.forEach(lg =>
+      (lg.via || []).forEach(k => STN[k] && b.extend(STN[k]))));
     map.fitBounds(b, { padding: [40, 40], animate: !!animate });
   }
 
@@ -205,11 +314,20 @@
   }
 
   function renderLegend() {
-    $('#legend').innerHTML = stops.map(s => {
+    const pins = stops.map(s => {
       const masked = s.kind === 'mystery' && !revealed;
       return `<span class="lg"><i style="background:${KIND_COLOR[s.kind]}"></i>${
         esc(masked ? 'Not telling' : KIND_LABEL[s.kind])}</span>`;
     }).join('');
+    // one key per distinct line actually drawn on the map
+    const seen = new Map();
+    routes.forEach(r => r.legs.forEach(lg => {
+      if (!lg.via || lg.via.length < 2 || lg.mode === 'walk') return;
+      if (!seen.has(lg.line)) seen.set(lg.line, lg);
+    }));
+    const lines = [...seen.values()].map(lg =>
+      `<span class="lg"><i class="lgbar" style="background:${legCol(lg)}"></i>${esc(lg.line)}</span>`).join('');
+    $('#legend').innerHTML = pins + (lines ? `<span class="lgsep"></span>${lines}` : '');
   }
 
   /* ── faq ─────────────────────────────── */
@@ -342,6 +460,7 @@
     let d; try { d = decode(); } catch { toast('Could not open that.'); return; }
     try { sessionStorage.setItem('sd_admin', '1'); } catch {}
     revealed = true;
+    rebuildRoutes(d.routes);
 
     // fold the real stop into the plan
     const r = d.reveal, s = byId[r.id];
@@ -403,6 +522,7 @@
   function relock() {
     try { sessionStorage.removeItem('sd_admin'); } catch {}
     revealed = false;
+    rebuildRoutes([]);
     const orig = STOPS.find(x => x.kind === 'mystery');
     if (orig) Object.assign(byId[orig.id], orig);
     $('#adminZone').hidden = true; $('#adminZone').innerHTML = '';
@@ -413,6 +533,7 @@
   }
 
   /* ── boot ────────────────────────────── */
+  rebuildRoutes([]);
   renderShape(); renderTimeline(); renderLegend(); drawMap();
   if (isAdmin()) unlock(true);
   document.addEventListener('click', e => {
