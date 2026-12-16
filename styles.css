@@ -336,7 +336,7 @@ dialog#sheet{
 dialog#sheet::backdrop{background:rgba(4,7,14,.82); backdrop-filter:blur(4px)}
 .sheet-in{padding:0 20px 26px; position:relative}
 .sheet-x{
-  position:sticky; top:10px; float:right; margin:10px 12px 0 0; z-index:5;
+  position:sticky; top:12px; float:right; margin:12px -8px 0 0; z-index:5;
   width:32px; height:32px; border-radius:50%; font-size:20px; line-height:1; cursor:pointer;
   background:rgba(9,13,24,.8); border:1px solid var(--line2); color:var(--ink); backdrop-filter:blur(8px);
 }
@@ -459,3 +459,7 @@ body.flash{animation:flash .9s ease-out}
 .ck-i{display:flex; gap:9px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--line); cursor:pointer; font-size:14px}
 .ck-i input{margin:1px 0 0; width:17px; height:17px; accent-color:var(--ice2); flex:none}
 .ck-i.on span{text-decoration:line-through; color:var(--dim)}
+
+/* long links and Swedish compounds were pushing the admin tables past the edge */
+.adm table{width:100%; table-layout:fixed}
+.adm td, .adm li{overflow-wrap:anywhere}

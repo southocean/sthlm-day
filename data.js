@@ -68,7 +68,7 @@ const ROUTES = [
         dir:'towards Södertälje', stops:7, mins:56, every:[30,30], via:['uppsala','sthlmcity'] },
       { mode:'walk', from:'Stockholm City', to:'the rink', mins:12, via:['sthlmcity','rink'] }
     ],
-    note:'Needs the Uppsala add-on on the SL ticket.'
+
   },
   {
     id:'to-x', after:'ice', mask:true, title:'Rink to stop 2',
