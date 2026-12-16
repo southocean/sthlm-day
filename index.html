@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A day in Stockholm</title>
+<meta name="description" content="Where to be, when, and roughly what for.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>❄️</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
+
+<header class="top">
+  <button id="logo" class="logo" title="A day in Stockholm">
+    <span class="logo-mark">❄</span>
+    <span class="logo-txt"><b>A day in</b> Stockholm</span>
+  </button>
+  <div class="top-date" id="topDate"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 id="heroTitle">One day. Four stops.<br><em>One of them we are not telling you.</em></h1>
+    <p class="lede" id="heroLede"></p>
+    <div class="shape" id="shape" aria-label="The shape of the day"></div>
+    <p class="warn" id="heroNote"></p>
+  </section>
+
+  <section class="split">
+    <div class="col-plan">
+      <h2 class="sec">The day</h2>
+      <ol class="tl" id="tl"></ol>
+    </div>
+    <div class="col-map">
+      <h2 class="sec">Where</h2>
+      <div class="mapwrap">
+        <div id="map"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <p class="mapnote">Tap a stop to find it on the map. The dashed circle is as much as you get for now.</p>
+    </div>
+  </section>
+
+  <section id="adminZone" hidden></section>
+
+  <section class="faq">
+    <h2 class="sec">Before you ask</h2>
+    <div id="faq"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Questions go to Nam. Everything else is on a need to know basis and you do not.</p>
+  </footer>
+</main>
+
+<dialog id="gate">
+  <form method="dialog" id="gateForm">
+    <p class="gate-kicker">Restricted · organisers only</p>
+    <h3>Security question</h3>
+    <p id="gateQ"></p>
+    <input id="gateA" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer">
+    <p id="gateMsg" class="gate-msg" aria-live="polite"></p>
+    <div class="gate-row">
+      <button type="button" class="ghost" id="gateLeave">Leave</button>
+      <button id="gateGo" value="default">Enter</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="admin.enc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
