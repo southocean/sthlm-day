@@ -400,10 +400,12 @@
   const atMs = hhmm => new Date(`${DAY.dateISO}T${hhmm}:00`).getTime();
   // Stop 2's teaser is in story.js. The pages after the door opens live in the
   // reveal blob: their captions alone would give the surprise away to anyone who
-  // opened view-source.
+  // opened view-source. Before the ride there, stop 2 shows a single panel.
+  const riding = ch => open() || Date.now() >= atMs(ch.ride);
   function chapter(id) {
     const ch = STORY[id]; if (!ch) return null;
     if (id !== 'mystery') return ch;
+    if (!riding(ch)) return Object.assign({}, ch, { pages: ch.tease, unlock: ch.ride });
     if (!revealData && open()) revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
     const d = open() ? revealData : null;
     return d && d.story ? Object.assign({}, ch, { pages: ch.pages.concat(d.story.pages) }) : ch;
@@ -414,7 +416,7 @@
     return open() || Date.now() >= atMs(ch.unlock);
   }
   function readable(id, ch) {
-    return chapterOpen(id, ch) ? ch.pages.length : Math.min(ch.teaser, ch.pages.length);
+    return chapterOpen(id, ch) ? ch.pages.length : Math.min(ch.teaser || 99, ch.pages.length);
   }
   function gap(ms) {
     if (ms <= 0) return 'any moment';
@@ -423,14 +425,12 @@
     return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
   }
   function lockHTML(id, ch) {
-    const when = id === 'mystery'
-      ? 'when stop 2 opens'
-      : `at ${esc(ch.unlock)}`;
+    const when = ch.unlock ? `at ${esc(ch.unlock)}` : 'when stop 2 opens';
     return `<div class="lk">
       <span class="lk-k">More of this</span>
       <b class="lk-soon">${esc(ch.soon || '')}</b>
       <span class="lk-when">The rest arrives ${when}</span>
-      ${id === 'mystery' ? '' : `<span class="lk-cd" data-at="${esc(ch.unlock)}">${esc(gap(atMs(ch.unlock) - Date.now()))}</span>`}
+      ${!ch.unlock ? '' : `<span class="lk-cd" data-at="${esc(ch.unlock)}">${esc(gap(atMs(ch.unlock) - Date.now()))}</span>`}
     </div>`;
   }
   function storyHTML(id) {
@@ -726,7 +726,8 @@
   }
 
   function drawMap() {
-    map = L.map('map', { scrollWheelZoom:false, zoomControl:true, attributionControl:true })
+    // On a phone one finger scrolls the page; two fingers move and zoom the map.
+    map = L.map('map', { dragging: !matchMedia('(pointer:coarse)').matches, scrollWheelZoom:false, zoomControl:true, attributionControl:true })
       .setView([59.32, 18.02], 11);
     L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       { attribution:'Esri', maxZoom:16 }).addTo(map);

@@ -98,8 +98,19 @@ const STORY = {
   // The way there. What is behind the door rides in with the reveal blob.
   mystery: {
     h: 'Where are we going',
-    teaser: 3,
+    ride: '14:20',
     soon: 'You will know when you know.',
+    // Until the ride starts, only this.
+    tease: [
+      {
+        h: 'The laces',
+        alt: 'Zayn ties his laces on a bench. Behind his back, four people grin.',
+        rows: [1],
+        panels: [
+          { img:'art/s-x2-a1.webp', box:[0.03, 0, 0.86, 0.8], ar:1.25, cap:'He was busy with his laces.', capAt:[4, 94, 36], tbc:true }
+        ]
+      }
+    ],
     pages: [
       {
         h: 'Hat on',
