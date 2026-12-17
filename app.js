@@ -599,6 +599,22 @@
     $('#sheet').showModal();
     $('#sheet').scrollTop = 0;
   }
+  // While a pop-up is open the page behind is pinned, so only the pop-up scrolls (iOS ignores overflow:hidden).
+  let pinY = null;
+  const pin = () => {
+    const open = !!document.querySelector('dialog[open]'), b = document.body.style, h = document.documentElement;
+    if (open && pinY === null) {
+      pinY = scrollY;
+      if (matchMedia('(pointer:coarse)').matches) Object.assign(b, { position:'fixed', top:-pinY + 'px', left:'0', right:'0' });
+      else { h.style.paddingRight = innerWidth - h.clientWidth + 'px'; h.style.overflow = 'hidden'; }
+    } else if (!open && pinY !== null) {
+      const y = pinY; pinY = null;
+      h.style.overflow = h.style.paddingRight = ''; Object.assign(b, { position:'', top:'', left:'', right:'' });
+      scrollTo({ top:y, behavior:'instant' });
+    }
+  };
+  document.querySelectorAll('dialog').forEach(d => new MutationObserver(pin).observe(d, { attributes:true, attributeFilter:['open'] }));
+  pin();
   $('#sheetX').onclick = () => $('#sheet').close();
   $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').close(); });
   document.addEventListener('change', e => {
