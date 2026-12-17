@@ -94,9 +94,9 @@ const STORY = {
         alt: 'She pushes him along from behind while he leans back on her hands. Four heads peek over the boards. Both are going to Hanoi for New Year, and she blushes.',
         rows: [1, 2],
         panels: [
-          { img:'art/s-ice-s1.webp', box:[0.12, 0.06, 0.84, 0.95], ar:1.5, say:'Hanoi for New Year. You?', sayAt:[6, 6] },
+          { img:'art/s-ice-s1b.webp', box:[0.18, 0.25, 0.74, 0.85], ar:1.5, say:'Hanoi for New Year. You?', sayAt:[6, 6] },
           { img:'art/s-ice-e3.webp', box:[0.22, 0.2, 0.66, 0.74], ar:1.1 },
-          { img:'art/s-ice-s2.webp', box:[0.28, 0.08, 0.78, 0.68], ar:1.25, say:'Same!', sayAt:[6, 8] }
+          { img:'art/s-ice-s2b.webp', box:[0.24, 0.22, 0.86, 0.82], ar:1.25, say:'Same!', sayAt:[6, 8] }
         ]
       },
       {
@@ -105,33 +105,33 @@ const STORY = {
         shards: [[[0, 0], [100, 0], [100, 82], [0, 58]], [[0, 58], [100, 82], [100, 138], [0, 138]]],
         panels: [
           { img:'art/s-ice-s3.webp', box:[0.17, 0.1, 0.85, 0.8], ar:1.3 },
-          { img:'art/s-ice-s4.webp', box:[0.12, 0.1, 0.88, 0.95], ar:1.4 }
+          { img:'art/s-ice-s4b.webp', box:[0.16, 0.2, 0.84, 0.92], ar:1.4 }
         ]
       },
       {
         h: 'Smooth',
-        alt: 'Both of them laugh, and so do the four behind the boards. She pulls him up.',
+        alt: 'The four behind the boards crack up first. Then Zayn and the girl laugh too.',
         shards: [[[0, 0], [100, 0], [100, 60], [0, 76]], [[0, 76], [100, 60], [100, 140], [0, 140]]],
         panels: [
-          { img:'art/s-ice-s5.webp', box:[0.1, 0.0, 0.76, 0.92], ar:1.45, sfx:'HAHAHA', fx:[0.97, 0.02], size:0.8 },
-          { img:'art/s-ice-s6.webp', box:[0.07, 0.04, 0.88, 0.98], ar:1.5 }
+          { img:'art/s-ice-s9c.webp', box:[0.1, 0.18, 0.94, 0.86], ar:1.45, sfx:'PFFFT', fx:[0.97, 0.06], size:0.8 },
+          { img:'art/s-ice-s5.webp', box:[0.1, 0.0, 0.76, 0.92], ar:1.45, sfx:'HAHAHA', fx:[0.5, 0.97], size:0.8 }
         ]
       },
       {
         h: 'Off she went',
-        alt: 'She glides away backwards, waving. Zayn is bright red. Behind him, four people melt.',
+        alt: 'She pulls him up, then glides away backwards, waving.',
         rows: [1, 1],
         panels: [
-          { img:'art/s-ice-s7.webp', box:[0.22, 0.12, 0.72, 0.84], ar:1.5, say:'See you in Hanoi!', sayAt:[66, 10] },
-          { img:'art/s-ice-s8.webp', box:[0.2, 0.1, 0.8, 0.99], ar:1.4, sfx:'AWWWW', song:true, fx:[0.04, 0.1], size:0.8 }
+          { img:'art/s-ice-s6.webp', box:[0.07, 0.04, 0.88, 0.98], ar:1.5 },
+          { img:'art/s-ice-s7.webp', box:[0.22, 0.12, 0.72, 0.84], ar:1.5, say:'See you in Hanoi!', sayAt:[66, 10] }
         ]
       },
       {
         h: 'One question',
-        alt: 'The four storm the ice. Then everyone asks for her name, and he realises he never did.',
+        alt: 'Zayn sits on the ice, bright red, while four people melt behind him. Then they ask her name, and he realises he never did.',
         rows: [1, 1],
         panels: [
-          { img:'art/s-ice-e8.webp', box:[0.08, 0.16, 0.82, 0.84], ar:1.5, cap:'Very subtle.', capAt:[4, 7, 50] },
+          { img:'art/s-ice-s8.webp', box:[0.2, 0.1, 0.8, 0.99], ar:1.5, sfx:'AWWWW', song:true, fx:[0.04, 0.1], size:0.8 },
           { img:'art/s-ice-e9.webp', box:[0.06, 0.06, 0.95, 0.98], ar:1.45, say:'What’s her name?', sayAt:[5, 80] }
         ]
       }

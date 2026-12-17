@@ -207,6 +207,7 @@
     stops.forEach(s => {
       rows.push(`
         <li class="stop k-${s.kind}" data-sheet="${esc(s.id)}" tabindex="0">
+          <span class="info" aria-hidden="true">i</span>
           ${masked(s) ? '<span class="qmark" aria-hidden="true">?</span>' : ''}
           <div class="stop-head">
             <span class="num">${s.n}</span>
