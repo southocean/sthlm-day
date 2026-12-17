@@ -239,23 +239,29 @@
     return lo > 0 ? hi / lo : 1;
   }
   function pageFor(panels, w, h) {
-    const spec = panels.map(p => ({ aspect: p.aspect || 1, weight: p.weight || 1, box: p.box }));
+    const spec = panels.map(p => ({ aspect: p.aspect || 1, weight: p.weight || 1,
+      box: p.box || [.2, .1, .8, .88] }));
     const opts = { gutter: Math.round(w * .022),
       slantRows: Math.round(h * .018), slantCols: Math.round(w * .016) };
-    let best = null, bestSpread = 0;
+    // Aim for a page with one clear hero panel, not the most lopsided one the
+    // engine can build: past about three to one the small panels stop reading.
+    const WANT = 2.4;
+    let best = null, bestMiss = Infinity;
     for (let seed = 1; seed < 60; seed++) {
       const pg = ComicLayout.layout(spec, w, h, { seed, ...opts });
       if (!pg || String(pg.id)[0] !== 'R') continue;          // row-rooted so it reads left to right
-      const sp = spread(pg, panels.length);
-      if (sp > bestSpread) { best = pg; bestSpread = sp; }
-      if (sp >= 2.2) return pg;                               // uneven enough, take it
+      const miss = Math.abs(spread(pg, panels.length) - WANT);
+      if (miss < bestMiss) { best = pg; bestMiss = miss; }
+      if (miss < 0.35) return pg;
     }
     return best || ComicLayout.layout(spec, w, h, { seed: 1, gutter: opts.gutter });
   }
 
   // Where a sound effect sits inside its panel, as a fraction of the panel box.
+  // The top anchors sit below the caption band: a shout crossing a gutter
+  // would otherwise land on the neighbouring panel's caption and bury it.
   const FX_AT = { bl:[.22,.86], br:[.78,.86], ml:[.17,.55], mr:[.83,.55],
-                  tl:[.25,.15], tr:[.75,.15], c:[.5,.5] };
+                  tl:[.26,.34], tr:[.74,.34], c:[.5,.52] };
 
   function comicHTML(d, cls) {
     if (!d.panels || !window.ComicLayout) return '';
@@ -285,7 +291,7 @@
       const bottomLeftY = Math.max(q[0][1], q[1][1]);       // caption clears a slanted top edge
       return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${w}%;height:${h}%;
           clip-path:polygon(${poly});--d:${i * 460}ms">
-        <img src="${esc(p.img)}" alt="" loading="lazy" style="object-position:${pg[i].pos}">
+        <img src="${esc(p.img)}" alt="" decoding="async" style="object-position:${pg[i].pos}">
         ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
         ${p.say ? `<span class="cp-say">${esc(p.say)}</span>` : ''}
       </div>`;
@@ -316,9 +322,85 @@
       </div>`).join('');
   }
 
+  /* ── the story: pages that unlock as the day happens ────────── */
+  const atMs = hhmm => new Date(`${DAY.dateISO}T${hhmm}:00`).getTime();
+  // Stop 2's pages live in the reveal blob, not in story.js: the captions alone
+  // would give the surprise away to anyone who opened view-source.
+  function chapter(id) {
+    const ch = STORY[id]; if (!ch) return null;
+    if (id !== 'mystery') return ch;
+    if (!revealData && open()) revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
+    const d = open() ? revealData : null;
+    return d && d.story ? Object.assign({}, ch, d.story) : ch;
+  }
+  function chapterOpen(id, ch) {
+    if (id === 'mystery') return open();
+    if (!ch.unlock) return true;
+    return open() || Date.now() >= atMs(ch.unlock);
+  }
+  function readable(id, ch) {
+    return chapterOpen(id, ch) ? ch.pages.length : Math.min(ch.teaser, ch.pages.length);
+  }
+  function gap(ms) {
+    if (ms <= 0) return 'any moment';
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
+    const m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+    return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+  }
+  function lockHTML(id, ch) {
+    const when = id === 'mystery'
+      ? 'when stop 2 opens'
+      : `at ${esc(ch.unlock)}`;
+    return `<div class="lk">
+      <span class="lk-k">More of this</span>
+      <b class="lk-soon">${esc(ch.soon || '')}</b>
+      <span class="lk-when">The rest arrives ${when}</span>
+      ${id === 'mystery' ? '' : `<span class="lk-cd" data-at="${esc(ch.unlock)}">${esc(gap(atMs(ch.unlock) - Date.now()))}</span>`}
+    </div>`;
+  }
+  function storyHTML(id) {
+    const ch = chapter(id); if (!ch) return '';
+    const n = readable(id, ch);
+    const locked = !chapterOpen(id, ch);
+    const slots = n + (locked ? 1 : 0);
+    const first = n ? ch.pages[0] : null;
+    return `<section class="tut story" data-story="${esc(id)}" data-at="0">
+      <div class="tut-top">
+        <h3 class="sheet-s">${esc(first ? first.h : ch.h)}</h3>
+        <span class="tut-of">1 / ${slots}</span>
+      </div>
+      <div class="tut-stage">${first ? comicHTML(first, 'teach') : lockHTML(id, ch)}</div>
+      <div class="tut-nav">
+        <button class="ghost tut-prev" disabled>Back</button>
+        <span class="tut-dots">${Array.from({ length: slots }, (_, i) =>
+          `<i class="tut-dot${i ? '' : ' on'}${locked && i === slots - 1 ? ' lk-dot' : ''}"></i>`).join('')}</span>
+        <button class="ghost tut-next"${slots < 2 ? ' disabled' : ''}>Next</button>
+      </div>
+    </section>`;
+  }
+  function wireStory(id) {
+    const ch = chapter(id), sec = $('.story'); if (!ch || !sec) return;
+    const n = readable(id, ch);
+    const locked = !chapterOpen(id, ch), slots = n + (locked ? 1 : 0);
+    const go = i => {
+      i = Math.max(0, Math.min(slots - 1, i));
+      sec.dataset.at = i;
+      const onLock = locked && i === slots - 1;
+      sec.querySelector('.sheet-s').textContent = onLock ? 'To be continued' : ch.pages[i].h;
+      sec.querySelector('.tut-of').textContent = `${i + 1} / ${slots}`;
+      sec.querySelector('.tut-stage').innerHTML =
+        onLock ? lockHTML(id, ch) : comicHTML(ch.pages[i], 'teach');
+      sec.querySelectorAll('.tut-dot').forEach((d, k) => d.classList.toggle('on', k === i));
+      sec.querySelector('.tut-prev').disabled = i === 0;
+      sec.querySelector('.tut-next').disabled = i === slots - 1;
+    };
+    sec.querySelector('.tut-prev').onclick = () => go(+sec.dataset.at - 1);
+    sec.querySelector('.tut-next').onclick = () => go(+sec.dataset.at + 1);
+  }
+
   /* ── the tutorial: comic pages you step through ─────────────── */
   function tutorialHTML(pages) {
-    return `<section class="tut" data-at="0">
+    return `<section class="tut tutorial" data-at="0">
       <div class="tut-top">
         <h3 class="sheet-s">${esc(pages[0].h)}</h3>
         <span class="tut-of">1 / ${pages.length}</span>
@@ -333,7 +415,7 @@
     </section>`;
   }
   function wireTutorial(pages) {
-    const sec = $('.tut'); if (!sec) return;
+    const sec = $('.tut.tutorial'); if (!sec) return;
     const go = n => {
       n = Math.max(0, Math.min(pages.length - 1, n));
       sec.dataset.at = n;
@@ -350,8 +432,9 @@
 
   function openSheet(id) {
     const d = detailFor(id); if (!d) return;
+    const hasChapter = typeof STORY !== 'undefined' && STORY[id];
     $('#sheetBody').innerHTML = `
-      ${comicHTML(d)}
+      ${hasChapter ? storyHTML(id) : comicHTML(d)}
       <h2 class="sheet-h">${esc(d.title)}</h2>
       <p class="sheet-lede">${esc(d.lede)}</p>
       ${d.check ? checklist(d.check) : ''}
@@ -364,6 +447,7 @@
           <span class="v-play" aria-hidden="true">▶</span>
           <span class="v-t">${esc(v.t)}</span>
           <span class="v-m">${esc(v.by)} · ${esc(v.len)}</span></a></li>`).join('')}</ul>` : ''}`;
+    if (hasChapter) wireStory(id);
     if (d.tutorial) wireTutorial(d.tutorial);
     $('#sheet').showModal();
     $('#sheet').scrollTop = 0;
@@ -668,6 +752,10 @@
   if (!from) openWho();
   if (isAdmin()) unlock(true);
   setInterval(renderCount, 1000);
+  setInterval(() => {
+    const el = $('.lk-cd'); if (!el) return;
+    el.textContent = gap(atMs(el.dataset.at) - Date.now());
+  }, 1000);
 
   document.addEventListener('click', e => {
     const sh = e.target.closest('[data-sheet]');
