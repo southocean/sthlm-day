@@ -418,19 +418,11 @@
   function readable(id, ch) {
     return chapterOpen(id, ch) ? ch.pages.length : Math.min(ch.teaser || 99, ch.pages.length);
   }
-  function gap(ms) {
-    if (ms <= 0) return 'any moment';
-    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
-    const m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
-    return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
-  }
   function lockHTML(id, ch) {
-    const when = ch.unlock ? `at ${esc(ch.unlock)}` : 'when stop 2 opens';
     return `<div class="lk">
-      <span class="lk-k">More of this</span>
       <b class="lk-soon">${esc(ch.soon || '')}</b>
-      <span class="lk-when">The rest arrives ${when}</span>
-      ${!ch.unlock ? '' : `<span class="lk-cd" data-at="${esc(ch.unlock)}">${esc(gap(atMs(ch.unlock) - Date.now()))}</span>`}
+      <span class="lk-when">${esc(DAY.date)}</span>
+      <span class="lk-at">${esc(ch.unlock || DAY.revealAt)}</span>
     </div>`;
   }
   function storyHTML(id) {
@@ -908,10 +900,6 @@
   if (!from) openWho();
   if (isAdmin()) unlock(true);
   setInterval(renderCount, 1000);
-  setInterval(() => {
-    const el = $('.lk-cd'); if (!el) return;
-    el.textContent = gap(atMs(el.dataset.at) - Date.now());
-  }, 1000);
 
   document.addEventListener('click', e => {
     const sh = e.target.closest('[data-sheet]');

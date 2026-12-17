@@ -17,7 +17,7 @@ const STORY = {
   ice: {
     h: 'Five on the ice',
     teaser: 5,
-    unlock: '14:20',
+    unlock: '13:15',
     soon: 'He has not said hi yet.',
     pages: [
       {
