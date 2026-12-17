@@ -257,6 +257,64 @@
     return best || ComicLayout.layout(spec, w, h, { seed: 1, gutter: opts.gutter });
   }
 
+  // Story pages are set like a justified photo wall: the page grows to fit its
+  // pictures, so no panel is ever forced into a shape that cuts someone out.
+  // A row is a list of cells and a cell is one panel or a stack of them:
+  //   rows:[1, [1,2], 2]  =  one wide, then one tall beside two stacked, then two.
+  // `ar` is the shape a panel is shown at. Cuts lean a little, and both
+  // neighbours share the same line so the gutter stays even.
+  function rowsPage(panels, rows, W) {
+    const g = W * .022, leanR = W * .026, leanC = W * .03;
+    const ar = p => p.ar || 1.5, out = [];
+    const lay = []; let k = 0, y = 0;
+    rows.forEach(row => {
+      const counts = Array.isArray(row) ? row : Array(row).fill(1);
+      const cells = counts.map(n => { const ps = panels.slice(k, k + n), c = { k, n, ps };
+        c.S = ps.reduce((a, p) => a + 1 / ar(p), 0); k += n; return c; });
+      const h = (W - g * (cells.length - 1) + cells.reduce((a, c) => a + g * (c.n - 1) / c.S, 0))
+              / cells.reduce((a, c) => a + 1 / c.S, 0);
+      cells.forEach(c => { c.w = (h - g * (c.n - 1)) / c.S; });
+      lay.push({ cells, y, h }); y += h + g;
+    });
+    const H = y - g;
+    lay.forEach((b, bi) => {
+      const across = (n, x) => (n % 2 ? -1 : 1) * leanR * (x / W - .5);     // the cut under row n
+      const top = x => b.y + (bi ? across(bi - 1, x) : 0);
+      const bot = x => b.y + b.h + (bi < lay.length - 1 ? across(bi, x) : 0);
+      let x = 0;
+      b.cells.forEach((c, ci) => {
+        const last = ci === b.cells.length - 1, x1 = last ? W : x + c.w;
+        const down = (n, yy) => ((bi + n) % 2 ? -1 : 1) * leanC * (.5 - (yy - b.y) / b.h);
+        const L = yy => x + (ci ? down(ci - 1, yy) : 0), R = yy => x1 + (last ? 0 : down(ci, yy));
+        let py = b.y;
+        c.ps.forEach((p, i) => {
+          const ph = c.w / ar(p), end = i === c.n - 1, s = (ci % 2 ? -1 : 1) * leanR * .45;
+          const t = xx => i ? py + s * ((xx - x) / c.w - .5) : top(xx);
+          const d = xx => end ? bot(xx) : py + ph + s * ((xx - x) / c.w - .5);
+          out[c.k + i] = { q: [[L(py), t(x)], [R(py), t(x1)], [R(py + ph), d(x1)], [L(py + ph), d(x)]]
+            .map(v => [v[0] / W * 100, v[1] / H * 100]) };
+          py += ph + g;
+        });
+        x += c.w + g;
+      });
+    });
+    out.H = H;
+    return out;
+  }
+
+  // New art is drawn with empty scenery on every side. `box` is the part that
+  // must be seen, [x0, y0, x1, y1] as fractions of the picture: show the
+  // tightest crop of the panel's shape that still holds all of it.
+  function cropStyle(p, shape) {
+    const A = p.art || 1.5, b = p.box, k = shape / A;       // crop width = k * crop height, in fractions
+    let h = Math.max(b[3] - b[1], (b[2] - b[0]) / k), w = h * k;
+    const over = Math.max(h, w); if (over > 1) { h /= over; w /= over; }
+    const at = (lo, hi, size) => Math.max(0, Math.min(1 - size, (lo + hi) / 2 - size / 2));
+    const x = at(b[0], b[2], w), y = at(b[1], b[3], h);
+    return `position:absolute;max-width:none;width:${(100 / w).toFixed(2)}%;height:${(100 / h).toFixed(2)}%;`
+         + `left:${(-x / w * 100).toFixed(2)}%;top:${(-y / h * 100).toFixed(2)}%`;
+  }
+
   // Where a sound effect sits inside its panel, as a fraction of the panel box.
   // The top anchors sit below the caption band: a shout crossing a gutter
   // would otherwise land on the neighbouring panel's caption and bury it.
@@ -265,8 +323,9 @@
 
   function comicHTML(d, cls) {
     if (!d.panels || !window.ComicLayout) return '';
-    const W = 1000, H = 1240;
-    const pg = pageFor(d.panels, W, H);
+    const W = 1000;
+    const pg = d.rows ? rowsPage(d.panels, d.rows, W) : pageFor(d.panels, W, 1240);
+    const H = Math.round(pg.H || 1240);
     const frames = [], shouts = [];
     const cells = d.panels.map((p, i) => {
       const q = pg[i].q;                                   // corners in % of the page
@@ -278,22 +337,32 @@
       // A sound effect belongs on top of the page, gutters included, never cut
       // by its own panel: it lives in an overlay, placed from the panel's box.
       if (p.sfx) {
-        const [fx, fy] = FX_AT[p.fx] || FX_AT.br;
-        const px = x0 + fx * w, py = y0 + fy * h;
+        const [fx, fy] = Array.isArray(p.fx) ? p.fx : FX_AT[p.fx] || FX_AT.br;
+        let px = x0 + fx * w, py = y0 + fy * h;
         // Near a page edge it grows inward, so it can cross a gutter without
         // ever running off the page and losing a letter.
         const side = px < 32 ? ' fx-l' : px > 68 ? ' fx-r' : '';
-        const size = Math.max(4.2, Math.min(9.5, w * 0.155));
-        shouts.push(`<span class="cp-sfx${side}" style="left:${px.toFixed(2)}%;
+        // Big, but never longer than its own panel.
+        const size = Math.min(Math.max(4.2, Math.min(9.5, w * 0.155)), w * .9 / (p.sfx.length * .76)) * (p.size || 1);
+        // Keep the whole word, lean included, clear of the page edge.
+        const tw = p.sfx.length * .8 * size, hh = (tw * .16 + size * 1.1) / 2 * W / H, m = 3;
+        const l = side === ' fx-l' ? .06 : side ? .94 : .5;
+        px = Math.max(m + tw * l, Math.min(100 - m - tw * (1 - l), px));
+        py = Math.max(m * W / H + hh, Math.min(100 - m * W / H - hh, py));
+        shouts.push(`<span class="cp-sfx${side}${p.song ? ' song' : ''}" style="left:${px.toFixed(2)}%;
           top:${py.toFixed(2)}%; font-size:${size.toFixed(2)}cqw;
           --d:${i * 460 + 240}ms">${esc(p.sfx)}</span>`);
       }
+      if (p.tbc) shouts.push(`<span class="cp-tbc" style="right:${(100 - x1 + 4).toFixed(2)}%;
+        bottom:${(100 - y1 + 3.2 * W / H).toFixed(2)}%; --d:${i * 460 + 700}ms">To be continued…</span>`);
       const bottomLeftY = Math.max(q[0][1], q[1][1]);       // caption clears a slanted top edge
       return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${w}%;height:${h}%;
           clip-path:polygon(${poly});--d:${i * 460}ms">
-        <img src="${esc(p.img)}" alt="" decoding="async" style="object-position:${pg[i].pos}">
-        ${p.cap ? `<span class="cp-cap" style="top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%">${esc(p.cap)}</span>` : ''}
-        ${p.say ? `<span class="cp-say">${esc(p.say)}</span>` : ''}
+        <img src="${esc(p.img)}" alt="" decoding="async" style="${p.box ? cropStyle(p, w / 100 * W / (h / 100 * H)) : `object-position:${p.pos || pg[i].pos || '50% 60%'}`}">
+        ${p.cap ? `<span class="cp-cap${p.box ? ' fit' : ''}" style="${p.capAt
+            ? `left:${p.capAt[0]}%;${p.capAt[1] > 50 ? `bottom:${100 - p.capAt[1]}%;top:auto` : `top:${p.capAt[1]}%`};max-width:${p.capAt[2] || 62}%`
+            : `top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%`}">${esc(p.cap)}</span>` : ''}
+        ${p.say ? `<span class="cp-say"${p.sayAt ? ` style="left:${p.sayAt[0]}%;top:${p.sayAt[1]}%"` : ''}>${esc(p.say)}</span>` : ''}
       </div>`;
     }).join('');
     return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
@@ -324,14 +393,15 @@
 
   /* ── the story: pages that unlock as the day happens ────────── */
   const atMs = hhmm => new Date(`${DAY.dateISO}T${hhmm}:00`).getTime();
-  // Stop 2's pages live in the reveal blob, not in story.js: the captions alone
-  // would give the surprise away to anyone who opened view-source.
+  // Stop 2's teaser is in story.js. The pages after the door opens live in the
+  // reveal blob: their captions alone would give the surprise away to anyone who
+  // opened view-source.
   function chapter(id) {
     const ch = STORY[id]; if (!ch) return null;
     if (id !== 'mystery') return ch;
     if (!revealData && open()) revealData = decodeBlob(window.REVEAL_BLOB, 'lever');
     const d = open() ? revealData : null;
-    return d && d.story ? Object.assign({}, ch, d.story) : ch;
+    return d && d.story ? Object.assign({}, ch, { pages: ch.pages.concat(d.story.pages) }) : ch;
   }
   function chapterOpen(id, ch) {
     if (id === 'mystery') return open();
@@ -378,6 +448,8 @@
       </div>
     </section>`;
   }
+// Fetch the next page's art while this one is read, so panels never pop in empty.
+  const preload = pg => pg && pg.panels.forEach(p => { new Image().src = p.img; });
   function wireStory(id) {
     const ch = chapter(id), sec = $('.story'); if (!ch || !sec) return;
     const n = readable(id, ch);
@@ -386,14 +458,16 @@
       i = Math.max(0, Math.min(slots - 1, i));
       sec.dataset.at = i;
       const onLock = locked && i === slots - 1;
-      sec.querySelector('.sheet-s').textContent = onLock ? 'To be continued' : ch.pages[i].h;
+      sec.querySelector('.sheet-s').textContent = onLock ? 'Not yet' : ch.pages[i].h;
       sec.querySelector('.tut-of').textContent = `${i + 1} / ${slots}`;
       sec.querySelector('.tut-stage').innerHTML =
         onLock ? lockHTML(id, ch) : comicHTML(ch.pages[i], 'teach');
+      preload(ch.pages[i + 1 < n ? i + 1 : -1]);
       sec.querySelectorAll('.tut-dot').forEach((d, k) => d.classList.toggle('on', k === i));
       sec.querySelector('.tut-prev').disabled = i === 0;
       sec.querySelector('.tut-next').disabled = i === slots - 1;
     };
+    if (n > 1) preload(ch.pages[1]);
     sec.querySelector('.tut-prev').onclick = () => go(+sec.dataset.at - 1);
     sec.querySelector('.tut-next').onclick = () => go(+sec.dataset.at + 1);
   }

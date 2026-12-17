@@ -555,3 +555,21 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
   font-variant-numeric:tabular-nums; letter-spacing:.02em; margin-top:2px}
 .tut-dot.lk-dot{background:#4a3c1e; box-shadow:0 0 0 1px #6b5524}
 .tut-dot.lk-dot.on{background:#ffd23f}
+
+/* ── to be continued: the last word on a teaser's last panel ── */
+.cp-tbc{
+  position:absolute; padding:.42em .8em; background:#fff6c9; border:2px solid #11131f;
+  box-shadow:3px 3px 0 #11131f; color:#14192a; transform:rotate(-2deg);
+  font:italic 900 clamp(12px,4cqw,21px)/1.1 "Segoe UI", system-ui, sans-serif; white-space:nowrap;
+  opacity:0; animation:tbc .5s ease-out var(--d) forwards;
+}
+@keyframes tbc{from{opacity:0; transform:translateX(14px) rotate(-2deg)} to{opacity:1; transform:rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){ .cp-tbc{opacity:1; animation:none} }
+
+/* Singing is not a crash: same layer, softer voice. */
+.fx-layer .cp-sfx.song{color:#fff; font-style:italic; -webkit-text-stroke-color:#7a1f4b; text-shadow:3px 4px 0 #7a1f4b}
+
+/* Story captions hug their words and sit in the art's empty corner. capAt is
+   [left, top, max width] in % of the panel; below half way it hangs from the bottom. */
+.teach .cp-cap.fit{right:auto; width:max-content; max-width:72%; font-size:clamp(9.5px,5.4cqw,13px); padding:4px 7px}
+.teach .cp-say{max-width:88%; width:max-content}
