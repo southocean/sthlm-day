@@ -72,11 +72,11 @@ const STORY = {
       },
       {
         h: '...hi',
-        alt: 'Zayn lies on his back on the ice. She reaches out a hand. The four of us point: go on.',
+        alt: 'Zayn lies on his back on the ice. She reaches out a hand. The four of us point at him: ask her to teach you.',
         rows: [1, 1],
         panels: [
           { img:'art/s-ice-m5.webp', box:[0.22, 0.14, 0.78, 0.86], ar:1.4, say:'...hi', sayAt:[8, 14] },
-          { img:'art/s-ice-n3.webp', box:[0.03, 0.02, 0.9, 0.8], ar:1.55, say:'Go on then', sayAt:[6, 80] }
+          { img:'art/s-ice-n3.webp', box:[0.03, 0.02, 0.9, 0.8], ar:1.55, say:'Ask her to teach you!', sayAt:[6, 80] }
         ]
       },
       {
@@ -91,30 +91,47 @@ const STORY = {
       },
       {
         h: 'Small talk',
-        alt: 'They skate side by side, her hand in his. Four heads peek over the boards. Both are going to Hanoi. Then nobody knows what to say.',
-        rows: [1, 2, 1],
+        alt: 'She pushes him along from behind while he leans back on her hands. Four heads peek over the boards. Both are going to Hanoi for New Year, and she blushes.',
+        rows: [1, 2],
         panels: [
-          { img:'art/s-ice-e2.webp', box:[0.2, 0.02, 0.8, 0.72], ar:2.05, say:'Hanoi for New Year. You?', sayAt:[66, 8], cap:'For balance.', capAt:[66, 92, 30] },
-          { img:'art/s-ice-e3.webp', box:[0.22, 0.2, 0.66, 0.74], ar:1.15 },
-          { img:'art/s-ice-e4.webp', box:[0.2, 0.03, 0.8, 0.9], ar:1.2, say:'...same!', sayAt:[66, 8] },
-          { img:'art/s-ice-e5.webp', box:[0.12, 0.24, 0.9, 0.8], ar:2.0 }
+          { img:'art/s-ice-s1.webp', box:[0.12, 0.06, 0.84, 0.95], ar:1.5, say:'Hanoi for New Year. You?', sayAt:[6, 6] },
+          { img:'art/s-ice-e3.webp', box:[0.22, 0.2, 0.66, 0.74], ar:1.1 },
+          { img:'art/s-ice-s2.webp', box:[0.28, 0.08, 0.78, 0.68], ar:1.25, say:'Same!', sayAt:[6, 8] }
+        ]
+      },
+      {
+        h: '...',
+        alt: 'She freezes with her hands out. He falls flat on his back. Nobody says anything.',
+        shards: [[[0, 0], [100, 0], [100, 82], [0, 58]], [[0, 58], [100, 82], [100, 138], [0, 138]]],
+        panels: [
+          { img:'art/s-ice-s3.webp', box:[0.17, 0.1, 0.85, 0.8], ar:1.3 },
+          { img:'art/s-ice-s4.webp', box:[0.12, 0.1, 0.88, 0.95], ar:1.4 }
+        ]
+      },
+      {
+        h: 'Smooth',
+        alt: 'Both of them laugh, and so do the four behind the boards. She pulls him up.',
+        shards: [[[0, 0], [100, 0], [100, 60], [0, 76]], [[0, 76], [100, 60], [100, 140], [0, 140]]],
+        panels: [
+          { img:'art/s-ice-s5.webp', box:[0.1, 0.0, 0.76, 0.92], ar:1.45, sfx:'HAHAHA', fx:[0.97, 0.02], size:0.8 },
+          { img:'art/s-ice-s6.webp', box:[0.07, 0.04, 0.88, 0.98], ar:1.5 }
         ]
       },
       {
         h: 'Off she went',
-        alt: 'She checks her watch and spots the four heads. Then she glides away backwards and blows a kiss.',
+        alt: 'She glides away backwards, waving. Zayn is bright red. Behind him, four people melt.',
         rows: [1, 1],
         panels: [
-          { img:'art/s-ice-e6.webp', box:[0.08, 0.04, 0.94, 0.92], ar:1.5, cap:'She had to go.', capAt:[4, 7, 50] },
-          { img:'art/s-ice-e7.webp', box:[0.2, 0.16, 0.72, 0.9], ar:1.4, song:true, sfx:'MWAH', fx:[0.05, 0.3], size:0.8 }
+          { img:'art/s-ice-s7.webp', box:[0.22, 0.12, 0.72, 0.84], ar:1.5, say:'See you in Hanoi!', sayAt:[66, 10] },
+          { img:'art/s-ice-s8.webp', box:[0.2, 0.1, 0.8, 0.99], ar:1.4, sfx:'AWWWW', song:true, fx:[0.04, 0.1], size:0.8 }
         ]
       },
       {
         h: 'One question',
-        alt: 'Zayn stands dazed while Bi Om dives for the kiss. Then everyone asks for her name, and he realises he never did.',
+        alt: 'The four storm the ice. Then everyone asks for her name, and he realises he never did.',
         rows: [1, 1],
         panels: [
-          { img:'art/s-ice-e8.webp', box:[0.08, 0.16, 0.82, 0.84], ar:1.5, cap:'Bị Ốm caught it.', capAt:[4, 7, 50] },
+          { img:'art/s-ice-e8.webp', box:[0.08, 0.16, 0.82, 0.84], ar:1.5, cap:'Very subtle.', capAt:[4, 7, 50] },
           { img:'art/s-ice-e9.webp', box:[0.06, 0.06, 0.95, 0.98], ar:1.45, say:'What’s her name?', sayAt:[5, 80] }
         ]
       }
@@ -197,29 +214,36 @@ const STORY = {
         rows: [2, 1],
         panels: [
           { img:'art/s-pot-m3.webp', box:[0.0, 0.02, 0.94, 1], ar:1.35, sfx:'CHOP CHOP', fx:[0.04, 0.9], size:0.85 },
-          { img:'art/s-pot-m4.webp', box:[0.12, 0.0, 0.84, 0.92], ar:1.05, cap:'He said it needed more.', capAt:[6, 94, 80] },
+          { img:'art/s-pot-m4.webp', box:[0.12, 0.0, 0.84, 0.92], ar:1.05, say:'Needs more', sayAt:[60, 80] },
           { img:'art/s-pot-a1.webp', box:[0.02, 0.02, 0.8, 0.98], ar:1.3, cap:'Then his song came on.', capAt:[3, 7, 50], tbc:true }
         ]
       },
       {
         h: 'Every single day',
         alt: 'Zayn sings into a ladle, everyone joins in, and outside the dogs run for their lives.',
-        rows: [2, 1],
+        shards: [[[0, 0], [40, 0], [50, 46], [0, 54]], [[40, 0], [100, 0], [100, 60], [60, 50], [64, 42], [50, 46]], [[0, 54], [50, 46], [64, 42], [60, 50], [100, 60], [100, 142], [0, 142]]],
         panels: [
-          { img:'art/s-pot-a2.webp', box:[0.12, 0, 0.8, 0.97], ar:1.0, song:true, sfx:'♪ EVERY SINGLE DAY', fx:[0.03, 0.07], size:0.9 },
-          { img:'art/s-pot-a3.webp', box:[0.06, 0.04, 0.95, 1], ar:1.3, song:true, sfx:'♪ EVERY SINGLE DAAAY ♪', fx:[0.5, 0.97], size:0.8 },
-          { img:'art/s-pot-a4.webp', box:[0.1, 0, 0.95, 1], ar:1.3, cap:'Meanwhile, outside.', sfx:'AWOOO!', fx:[0.22, 0.9] }
+          { img:'art/s-pot-a2.webp', box:[0.16, 0, 0.76, 1], ar:1.0, song:true, sfx:'♪ EVERY SINGLE DAY', fx:[0.03, 0.07], size:0.9 },
+          { img:'art/s-pot-a3.webp', box:[0.06, 0.04, 0.95, 1], ar:1.3, song:true, sfx:'♪ THE WORLD IS MY BUFFEEE ♪', fx:[0.4, 1.02], size:1.6 },
+          { img:'art/s-pot-a5.webp', box:[0.14, 0.1, 0.95, 0.97], ar:1.3, cap:'Meanwhile, outside.', capAt:[4, 96, 60], sfx:'AWOOO!', fx:[0.97, 0.9] }
         ]
       },
       {
         h: 'Ten o’clock',
-        alt: 'The hotpot is finally served, the singing carries on at the table, and the board game gets loud.',
-        rows: [1, 2, 1],
+        alt: 'The hotpot is finally served, and the singing carries on at the table.',
+        rows: [1, 1],
         panels: [
-          { img:'art/s-pot-b1.webp', box:[0.05, 0, 0.9, 1], ar:1.75, cap:'Ten o’clock. Worth it.' },
-          { img:'art/s-pot-b2.webp', box:[0.04, 0.0, 0.95, 1], ar:1.5, song:true, sfx:'♪ EVERY…', fx:[0.62, 0.15], size:0.55 },
-          { img:'art/s-pot-b4.webp', box:[0.16, 0.02, 0.84, 1], ar:1.3, cap:'Then someone brought out a board game.', sfx:'BAM!', capAt:[4, 6, 70], fx:[0.96, 0.9] },
-          { img:'art/s-pot-b3.webp', box:[0.04, 0.05, 0.96, 0.93], ar:1.75, sfx:'CHEATER!', fx:[0.04, 0.92] }
+          { img:'art/s-pot-b1.webp', box:[0.05, 0, 0.9, 1], ar:1.5, cap:'Ten o’clock. Worth it.', capAt:[4, 95, 60] },
+          { img:'art/s-pot-b2.webp', box:[0.04, 0.0, 0.95, 1], ar:1.5, song:true, sfx:'♪ EVERY…', fx:[0.7, 0.14], size:0.7 }
+        ]
+      },
+      {
+        h: 'Game night',
+        alt: 'A board game comes out and gets loud.',
+        shards: [[[0, 0], [100, 0], [100, 50], [80, 67], [74, 54], [46, 58], [41, 70], [0, 54]], [[0, 54], [41, 70], [46, 58], [74, 54], [80, 67], [100, 50], [100, 143], [0, 143]]],
+        panels: [
+          { img:'art/s-pot-b4.webp', box:[0.1, 0.02, 0.9, 1], ar:1.3, sfx:'BAM!', fx:[0.96, 0.14] },
+          { img:'art/s-pot-b3.webp', box:[0.04, 0.0, 0.96, 0.96], ar:1.5, sfx:'CHEATER!', fx:[0.04, 0.95] }
         ]
       },
       {
@@ -230,7 +254,7 @@ const STORY = {
           { img:'art/s-pot-c1.webp', box:[0.22, 0.08, 0.75, 0.93], ar:1.15 },
           { img:'art/s-pot-c2.webp', box:[0.1, 0.05, 0.8, 1], ar:1.3, say:'See you in Vietnam', sayAt:[8, 78] },
           { img:'art/s-pot-c3.webp', box:[0.02, 0.08, 0.86, 0.88], ar:1.9 },
-          { img:'art/s-pot-d.webp', box:[0.36, 0.14, 0.92, 0.74], ar:1.8 }
+          { img:'art/s-pot-d2.webp', box:[0.28, 0.08, 0.74, 0.66], ar:1.8 }
         ]
       }
     ]

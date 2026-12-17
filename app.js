@@ -302,6 +302,29 @@
     return out;
   }
 
+  // Loud pages are broken by hand instead of set in rows. `shards` gives each
+  // panel its corners, clockwise, x and y both in % of the page WIDTH, with
+  // neighbours sharing corners: diagonals, spikes, lightning cuts. Every edge
+  // that is not the page's own is pulled in half a gutter, so gaps stay even.
+  function shardsPage(shards, W) {
+    const tall = Math.max(...shards.flat().map(v => v[1])), g = 1.1, out = [];
+    shards.forEach(s => {
+      const edges = s.map((a, i) => {
+        const b = s[(i + 1) % s.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+        const rim = k => a[k] === b[k] && (a[k] === 0 || a[k] === (k ? tall : 100));
+        const off = rim(0) || rim(1) ? 0 : g;
+        return { x: a[0] - dy / len * off, y: a[1] + dx / len * off, dx, dy };
+      });
+      out.push({ q: s.map((v, i) => {                      // where this edge meets the one before
+        const A = edges[(i + s.length - 1) % s.length], B = edges[i], det = A.dx * B.dy - A.dy * B.dx;
+        const t = Math.abs(det) < 1e-6 ? 0 : ((B.x - A.x) * B.dy - (B.y - A.y) * B.dx) / det;
+        return det && Math.abs(det) >= 1e-6 ? [A.x + t * A.dx, (A.y + t * A.dy) / tall * 100] : [B.x, B.y / tall * 100];
+      }) });
+    });
+    out.H = W * tall / 100;
+    return out;
+  }
+
   // New art is drawn with empty scenery on every side. `box` is the part that
   // must be seen, [x0, y0, x1, y1] as fractions of the picture: show the
   // tightest crop of the panel's shape that still holds all of it.
@@ -324,7 +347,7 @@
   function comicHTML(d, cls) {
     if (!d.panels || !window.ComicLayout) return '';
     const W = 1000;
-    const pg = d.rows ? rowsPage(d.panels, d.rows, W) : pageFor(d.panels, W, 1240);
+    const pg = d.shards ? shardsPage(d.shards, W) : d.rows ? rowsPage(d.panels, d.rows, W) : pageFor(d.panels, W, 1240);
     const H = Math.round(pg.H || 1240);
     const frames = [], texts = [], shouts = [];
     const cells = d.panels.map((p, i) => {
