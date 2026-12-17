@@ -24,32 +24,6 @@ const DETAIL = {
         'Fall forwards onto knees and hands.'
       ]}
     ],
-    tutorial:[
-      { h:'Standing up',
-        panels:[
-          { box:[.14,0,.86,1], img:'art/p-st11.webp', sfx:'WHOA!', fx:'br', cap:'Stiff legs lose.' },
-          { box:[.14,0,.86,1], img:'art/p-st12.webp', say:'Knees over toes', cap:'Bend deep. Hands low.', weight:1.7 },
-          { box:[.14,0,.86,1], img:'art/p-st13.webp', sfx:'WHUMP!', fx:'mr', cap:'Fall forwards, not back.' },
-          { box:[.14,0,.86,1], img:'art/p-st14.webp', sfx:'HUP', fx:'bl', cap:'Hands on the knee. Push.' }
-        ],
-        alt:'Four panels: stiff legs tipping backwards, a deep bent stance, a forward fall, getting up off one knee.' },
-      { h:'Moving',
-        panels:[
-          { box:[.14,0,.86,1], img:'art/p-st21.webp', cap:'Heels together, toes out.' },
-          { box:[.14,0,.86,1], img:'art/p-st22.webp', sfx:'TAP TAP', fx:'br', cap:'March on the spot.' },
-          { box:[.14,0,.86,1], img:'art/p-st23.webp', sfx:'SHHK!', fx:'br', cap:'Push sideways, not back.', weight:1.7 },
-          { box:[.14,0,.86,1], img:'art/p-st24.webp', sfx:'SWISH', fx:'bl', cap:'Feet together. Glide.' }
-        ],
-        alt:'Four panels: a V stance, marching on the spot, a sideways push, a long glide.' },
-      { h:'Stopping',
-        panels:[
-          { box:[.14,0,.86,1], img:'art/p-st31.webp', sfx:'EEEK!', fx:'br', cap:'The barrier is not a brake.' },
-          { box:[.14,0,.86,1], img:'art/p-st32.webp', sfx:'SKRRSH!', fx:'mr', cap:'Toes in, heels wide.', weight:1.7 },
-          { box:[.14,0,.86,1], img:'art/p-st33.webp', cap:'Hold it a few metres.' },
-          { box:[.14,0,.86,1], img:'art/p-st34.webp', sfx:'TA-DA', fx:'bl', cap:'Stopped. On purpose.' }
-        ],
-        alt:'Four panels: heading for the barrier too fast, a snowplough, slowing, stopped.' }
-    ],
     videos:[
       { t:'Ten tips for absolute beginners', by:'How To Inline Skate', len:'2:54', url:'https://www.youtube.com/watch?v=-vKYvvJ_-Hg' },
       { t:'Learn to ice skate as an adult', by:'Steep Hill', len:'4:22', url:'https://www.youtube.com/watch?v=_swwD7G8qto' },

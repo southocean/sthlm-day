@@ -23,11 +23,11 @@ const STORY = {
       {
         h: 'Nobody can skate',
         alt: 'Five friends shuffle onto the ice. Nam goes down and takes Zayn with him. YX looks up instructions on her phone.',
-        rows: [1, 1, 1],
+        rows: [1, 2],
         panels: [
-          { img:'art/s-ice-n1.webp', box:[0.08, 0, 0.9, 1], ar:1.5, cap:'Nobody had skated since school.', sfx:'WOBBLE', fx:[0.97, 0.88], capAt:[44, 5, 50] },
-          { img:'art/s-ice-a1.webp', box:[0, 0, 0.93, 1], ar:1.55, cap:'I took him down with me.', capAt:[44, 7, 52], sfx:'WHUMP!', fx:[0.97, 0.86] },
-          { img:'art/s-ice-a2.webp', box:[0.06, 0, 0.94, 1], ar:1.45, cap:'So YX looked up how to skate.', capAt:[3, 7, 30] }
+          { img:'art/s-ice-n1.webp', box:[0.08, 0, 0.9, 1], ar:1.3, cap:'Nobody had skated since school.', sfx:'WOBBLE', fx:[0.97, 0.88], capAt:[50, 5, 45] },
+          { img:'art/s-ice-a1.webp', box:[0, 0, 0.93, 1], ar:1.45, sfx:'WHUMP!', cap:'Down we went.', capAt:[42, 6, 54], fx:[0.04, 0.94], size:0.6 },
+          { img:'art/s-ice-a2.webp', box:[0.1, 0, 0.9, 1], ar:1.2, cap:'YX looked it up.', capAt:[4, 96, 70] }
         ]
       },
       {
@@ -53,21 +53,21 @@ const STORY = {
       {
         h: 'Race you',
         alt: 'Bi Om challenges Zayn. They line up. Zayn is soon going far too fast.',
-        rows: [1, 1, 1],
+        rows: [2, 1],
         panels: [
-          { img:'art/s-ice-c1.webp', box:[0.04, 0.08, 0.88, 0.93], ar:1.6, say:'Race you?', sayAt:[64, 66] },
-          { img:'art/s-ice-c2.webp', box:[0.02, 0.02, 0.98, 1], ar:1.5, cap:'Zayn had been skating for nine minutes.', capAt:[18, 94, 70] },
-          { img:'art/s-ice-c3.webp', box:[0.08, 0.0, 0.97, 0.93], ar:1.45, sfx:'WHOOSH', fx:[0.04, 0.12] }
+          { img:'art/s-ice-c1.webp', box:[0.04, 0.08, 0.88, 0.93], ar:1.4, say:'Race you?', sayAt:[60, 72] },
+          { img:'art/s-ice-c2.webp', box:[0.02, 0.02, 0.98, 1], ar:1.5, cap:'Nine minutes of practice.', capAt:[14, 96, 80] },
+          { img:'art/s-ice-c3.webp', box:[0.08, 0.0, 0.97, 0.93], ar:1.3, sfx:'WHOOSH', fx:[0.04, 0.12] }
         ]
       },
       {
         h: 'Impact',
         alt: 'Zayn cannot stop. A girl is skating backwards into his path. They crash.',
-        rows: [1, 1, 1],
+        rows: [2, 1],
         panels: [
-          { img:'art/s-ice-c4.webp', box:[0.05, 0.05, 0.88, 0.98], ar:1.5, cap:'We had taught him to stop. He forgot.', capAt:[46, 95, 52] },
-          { img:'art/s-ice-m1.webp', box:[0.1, 0, 0.9, 0.95], ar:1.6, cap:'She had not seen him.', capAt:[4, 7, 28] },
-          { img:'art/s-ice-n2.webp', box:[0.08, 0, 0.93, 0.96], ar:1.35, sfx:'KRASH!', tbc:true, fx:[0.04, 0.9] }
+          { img:'art/s-ice-c4.webp', box:[0.05, 0.05, 0.88, 0.98], ar:1.3, say:'How do I stop?!', sayAt:[60, 80] },
+          { img:'art/s-ice-m1.webp', box:[0.2, 0, 0.82, 0.97], ar:1.05, capAt:[6, 94, 90], cap:'Her back was turned.' },
+          { img:'art/s-ice-n2.webp', box:[0.08, 0, 0.93, 0.96], ar:1.25, sfx:'KRASH!', tbc:true, fx:[0.04, 0.9] }
         ]
       },
       {
@@ -106,10 +106,10 @@ const STORY = {
         alt: 'Behind Zayn’s back four people grin. His beanie is pulled down over his eyes and he is marched to the metro.',
         rows: [1, 1, 2],
         panels: [
-          { img:'art/s-x2-a1.webp', box:[0.03, 0, 0.86, 1], ar:1.5, cap:'He was busy with his laces.', capAt:[58, 95, 40] },
-          { img:'art/s-x2-a2.webp', box:[0.02, 0, 0.97, 1], ar:1.6, sfx:'YOINK!', say:'Guys?', sayAt:[78, 8], fx:[0.97, 0.9] },
-          { img:'art/s-x2-a3.webp', box:[0.05, 0, 0.85, 0.93], ar:1.3, cap:'Left foot. Other left.', capAt:[30, 95, 66] },
-          { img:'art/s-x2-a4.webp', box:[0.2, 0.04, 0.84, 0.98], ar:1.0, say:'Stairs?', sayAt:[58, 80] }
+          { img:'art/s-x2-a1.webp', box:[0.03, 0, 0.86, 0.8], ar:1.85, cap:'He was busy with his laces.', capAt:[60, 94, 38] },
+          { img:'art/s-x2-a2.webp', box:[0.02, 0, 0.97, 0.82], ar:1.85, sfx:'YOINK!', say:'Guys?', sayAt:[78, 8], fx:[0.97, 0.9], size:0.8 },
+          { img:'art/s-x2-a3.webp', box:[0.05, 0, 0.85, 0.93], ar:1.4, cap:'Left foot. Other left.', capAt:[30, 95, 66] },
+          { img:'art/s-x2-a4.webp', box:[0.2, 0.04, 0.84, 0.98], ar:1.2, say:'Stairs?', sayAt:[58, 80] }
         ]
       },
       {
@@ -117,10 +117,10 @@ const STORY = {
         alt: 'On the metro with the hat still over his eyes, everyone laughing and other passengers staring.',
         rows: [1, 1, 2],
         panels: [
-          { img:'art/s-x2-b1.webp', box:[0.1, 0.1, 0.93, 0.9], ar:1.65, sfx:'HAHAHA', fx:[0.97, 0.12], size:0.9 },
-          { img:'art/s-x2-b2.webp', box:[0.1, 0.02, 0.9, 0.71], ar:1.9, cap:'Nothing to see here.', capAt:[4, 6, 40] },
-          { img:'art/s-x2-b3.webp', box:[0.02, 0, 0.86, 1], ar:1.25, say:'Nam?', sayAt:[6, 6] },
-          { img:'art/s-x2-b4.webp', box:[0.16, 0.08, 0.84, 0.86], ar:1.15, cap:'Three spins, so he could not cheat.', capAt:[28, 96, 68] }
+          { img:'art/s-x2-b1.webp', box:[0.1, 0.1, 0.93, 0.9], ar:1.9, sfx:'HAHAHA', fx:[0.97, 0.12], size:0.9 },
+          { img:'art/s-x2-b2.webp', box:[0.1, 0.02, 0.9, 0.71], ar:2.05, cap:'Nothing to see here.', capAt:[58, 5, 38] },
+          { img:'art/s-x2-b3.webp', box:[0.02, 0, 0.86, 1], ar:1.4, say:'Nam?', sayAt:[6, 6] },
+          { img:'art/s-x2-b4.webp', box:[0.16, 0.08, 0.84, 0.86], ar:1.25, cap:'Three spins, so he could not cheat.', capAt:[28, 96, 68] }
         ]
       },
       {
@@ -128,11 +128,11 @@ const STORY = {
         alt: 'Through the snow to a huge unmarked door. It opens and blinding light pours out.',
         rows: [1, [1, 2], 1],
         panels: [
-          { img:'art/s-x2-c1.webp', box:[0.15, 0.0, 0.8, 0.85], ar:1.6, cap:'It was a long walk for a blind man.' },
-          { img:'art/s-x2-c2.webp', box:[0.22, 0, 0.84, 1], ar:0.86, say:'Where are we?', sayAt:[8, 82] },
-          { img:'art/s-x2-c3.webp', box:[0.08, 0.06, 0.94, 0.54], ar:2.3 },
-          { img:'art/s-x2-c4.webp', box:[0.1, 0.0, 0.85, 0.9], ar:1.5, say:'Where is this?', sayAt:[8, 8] },
-          { img:'art/s-x2-d.webp', box:[0.04, 0.06, 0.93, 0.97], ar:1.4, sfx:'KA-CHUNK', tbc:true, fx:[0.5, 0.17] }
+          { img:'art/s-x2-c1.webp', box:[0.12, 0.0, 0.85, 0.8], ar:2.0, cap:'A long, blind walk.', capAt:[3, 95, 60] },
+          { img:'art/s-x2-c2.webp', box:[0.05, 0, 0.95, 1], ar:1.3, say:'Where are we?', sayAt:[8, 82] },
+          { img:'art/s-x2-c3.webp', box:[0.08, 0.06, 0.94, 0.54], ar:2.5 },
+          { img:'art/s-x2-c4.webp', box:[0.1, 0.0, 0.85, 0.9], ar:1.7, say:'Where is this?', sayAt:[6, 6] },
+          { img:'art/s-x2-d.webp', box:[0.04, 0.06, 0.93, 0.97], ar:1.68, sfx:'KA-CHUNK', tbc:true, fx:[0.5, 0.17] }
         ]
       }
     ]
@@ -147,11 +147,11 @@ const STORY = {
       {
         h: 'Coop, 18:40',
         alt: 'Five people lost in a supermarket, a phone call for help, and a trolley far too full.',
-        rows: [1, 1, 1],
+        rows: [2, 1],
         panels: [
-          { img:'art/s-pot-n1.webp', box:[0.08, 0.02, 0.9, 1], ar:1.65, cap:'Nobody had checked what hotpot needs.' },
-          { img:'art/s-pot-m2.webp', box:[0.04, 0.0, 0.94, 1], ar:1.5, say:'Which one?', sayAt:[66, 8] },
-          { img:'art/s-pot-n4.webp', box:[0.05, 0, 0.95, 1], ar:1.5, cap:'We shopped for eleven people.', sfx:'CLANK', capAt:[4, 95, 60], fx:[0.97, 0.9] }
+          { img:'art/s-pot-n1.webp', box:[0.08, 0.0, 0.9, 1], ar:1.35, cap:'What does hotpot need?', capAt:[6, 95, 88] },
+          { img:'art/s-pot-m2.webp', box:[0.04, 0.0, 0.94, 1], ar:1.3, say:'Which one?', sayAt:[60, 80] },
+          { img:'art/s-pot-n4.webp', box:[0.05, 0, 0.95, 1], ar:1.33, cap:'We shopped for eleven people.', sfx:'CLANK', capAt:[4, 95, 60], fx:[0.97, 0.9], size:0.8 }
         ]
       },
       {
@@ -167,11 +167,11 @@ const STORY = {
       {
         h: 'Every single day',
         alt: 'Zayn sings into a ladle, everyone joins in, and outside the dogs run for their lives.',
-        rows: [1, 1, 1],
+        rows: [2, 1],
         panels: [
-          { img:'art/s-pot-a2.webp', box:[0.12, 0, 0.8, 0.97], ar:1.5, song:true, sfx:'♪ EVERY SINGLE DAY', fx:[0.03, 0.09], size:0.66 },
-          { img:'art/s-pot-a3.webp', box:[0.06, 0.04, 0.95, 1], ar:1.5, song:true, sfx:'♪ EVERY SINGLE DAAAY ♪', fx:[0.5, 0.93], size:0.9 },
-          { img:'art/s-pot-a4.webp', box:[0.1, 0, 0.95, 1], ar:1.4, cap:'Meanwhile, outside.', sfx:'AWOOO!', fx:[0.22, 0.9] }
+          { img:'art/s-pot-a2.webp', box:[0.12, 0, 0.8, 0.97], ar:1.0, song:true, sfx:'♪ EVERY SINGLE DAY', fx:[0.03, 0.07], size:0.9 },
+          { img:'art/s-pot-a3.webp', box:[0.06, 0.04, 0.95, 1], ar:1.3, song:true, sfx:'♪ EVERY SINGLE DAAAY ♪', fx:[0.5, 0.97], size:0.8 },
+          { img:'art/s-pot-a4.webp', box:[0.1, 0, 0.95, 1], ar:1.3, cap:'Meanwhile, outside.', sfx:'AWOOO!', fx:[0.22, 0.9] }
         ]
       },
       {
@@ -179,10 +179,10 @@ const STORY = {
         alt: 'The hotpot is finally served, the singing carries on at the table, and the board game gets loud.',
         rows: [1, 2, 1],
         panels: [
-          { img:'art/s-pot-b1.webp', box:[0.05, 0, 0.9, 1], ar:1.5, cap:'Ten o’clock. Worth it.' },
-          { img:'art/s-pot-b2.webp', box:[0.04, 0.0, 0.95, 1], ar:1.4, song:true, sfx:'♪ EVERY…', fx:[0.62, 0.15], size:0.55 },
-          { img:'art/s-pot-b4.webp', box:[0.16, 0.02, 0.84, 1], ar:1.15, cap:'Then someone brought out a board game.', sfx:'BAM!', capAt:[4, 6, 70], fx:[0.96, 0.9] },
-          { img:'art/s-pot-b3.webp', box:[0.04, 0.02, 0.96, 1], ar:1.4, sfx:'CHEATER!', fx:[0.04, 0.92] }
+          { img:'art/s-pot-b1.webp', box:[0.05, 0, 0.9, 1], ar:1.75, cap:'Ten o’clock. Worth it.' },
+          { img:'art/s-pot-b2.webp', box:[0.04, 0.0, 0.95, 1], ar:1.5, song:true, sfx:'♪ EVERY…', fx:[0.62, 0.15], size:0.55 },
+          { img:'art/s-pot-b4.webp', box:[0.16, 0.02, 0.84, 1], ar:1.3, cap:'Then someone brought out a board game.', sfx:'BAM!', capAt:[4, 6, 70], fx:[0.96, 0.9] },
+          { img:'art/s-pot-b3.webp', box:[0.04, 0.05, 0.96, 0.93], ar:1.75, sfx:'CHEATER!', fx:[0.04, 0.92] }
         ]
       },
       {
@@ -190,10 +190,10 @@ const STORY = {
         alt: 'A hug on the pavement, the car pulls away, and Zayn alone behind the closed window.',
         rows: [2, 1, 1],
         panels: [
-          { img:'art/s-pot-c1.webp', box:[0.22, 0.08, 0.75, 0.93], ar:1.0 },
-          { img:'art/s-pot-c2.webp', box:[0.1, 0.05, 0.8, 1], ar:1.1, say:'See you in Vietnam', sayAt:[8, 78] },
-          { img:'art/s-pot-c3.webp', box:[0.02, 0.05, 0.86, 0.95], ar:1.65 },
-          { img:'art/s-pot-d.webp', box:[0.36, 0.14, 0.92, 0.74], ar:1.45 }
+          { img:'art/s-pot-c1.webp', box:[0.22, 0.08, 0.75, 0.93], ar:1.15 },
+          { img:'art/s-pot-c2.webp', box:[0.1, 0.05, 0.8, 1], ar:1.3, say:'See you in Vietnam', sayAt:[8, 78] },
+          { img:'art/s-pot-c3.webp', box:[0.02, 0.08, 0.86, 0.88], ar:1.9 },
+          { img:'art/s-pot-d.webp', box:[0.36, 0.14, 0.92, 0.74], ar:1.8 }
         ]
       }
     ]

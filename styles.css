@@ -497,8 +497,6 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
 .tut-of{font-size:.78rem; color:var(--dim); font-variant-numeric:tabular-nums; flex:none}
 .tut-stage{margin-top:8px}
 .tut-nav{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
-.tut-nav .ghost{min-width:84px; min-height:44px}
-.tut-nav .ghost[disabled]{opacity:.35; pointer-events:none}
 .tut-dots{display:flex; gap:7px}
 .tut-dot{width:7px; height:7px; border-radius:50%; background:#33405c; transition:background .2s, transform .2s}
 .tut-dot.on{background:var(--ice); transform:scale(1.35)}
@@ -573,3 +571,55 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
    [left, top, max width] in % of the panel; below half way it hangs from the bottom. */
 .teach .cp-cap.fit{right:auto; width:max-content; max-width:72%; font-size:clamp(9.5px,5.4cqw,13px); padding:4px 7px}
 .teach .cp-say{max-width:88%; width:max-content}
+
+/* ── a comic page is one screen ────────────────────────────────
+   Title row, the whole page and the dots always fit together, on any phone.
+   --tall is a page's height over its width, --tmax the tallest in the chapter,
+   --bars everything around it: a tall page gets narrower, never cut off. */
+.story{--bars:calc(96px + 12dvh); margin:0}
+.sheet-in{container-type:inline-size}
+.story .tut-top{align-items:center; height:56px; padding-right:48px}
+.story .tut-stage{
+  position:relative; margin:0 -20px; overflow:hidden;
+  height:min(calc((100cqw + 28px) * var(--tmax,1.4)), calc(100dvh - var(--bars)));
+  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+.story .leaf{position:absolute; inset:0; display:grid; place-items:center; perspective:1500px; transform:translateX(var(--tug,0))}
+.story .leaf.lf-ease{transition:transform .24s ease-out}
+.story .page, .story .lk{
+  position:relative; margin:0; transform-origin:0 50%; transform:rotateY(var(--turn,0deg))}
+.story .page{width:min(calc(100% - 12px), calc((100dvh - var(--bars)) / var(--tall)))}
+.story .lk{width:calc(100% - 40px)}
+.story .page img{-webkit-user-drag:none; pointer-events:none}
+/* the sheet being turned lies on top and darkens as it lifts; the one below comes into the light */
+.story .leaf.lf-up{z-index:2}
+.story .leaf.lf-up > *, .story .leaf.lf-low > *{will-change:transform}
+.story .leaf.lf-up > *::after, .story .leaf.lf-low > *::after{
+  content:""; position:absolute; inset:0; z-index:6; pointer-events:none; border-radius:inherit}
+.story .leaf.lf-up > *::after{background:linear-gradient(90deg,#05070f 0%,#05070f88 35%,#05070f00 70%,#05070f99 100%); opacity:var(--shade,0)}
+.story .leaf.lf-low > *::after{background:#05070f; opacity:var(--under,0)}
+/* a page that arrives by turning is already drawn; only its sounds land, once */
+.story .lf-laid .cp{opacity:1; animation:none}
+.story .lf-laid .cp-sfx, .story .lf-laid .cp-tbc{animation-delay:calc(var(--d) * .3)}
+.story .lf-wait .cp-sfx, .story .lf-wait .cp-tbc{animation:none; opacity:0}
+.story .lf-seen .cp-sfx, .story .lf-seen .cp-tbc{animation:none; opacity:1}
+/* tap zones: the left third goes back, the rest goes on */
+.turn{position:absolute; z-index:8; top:0; bottom:0; padding:0; border:0; background:none; cursor:pointer;
+  color:#fff; -webkit-tap-highlight-color:transparent}
+.turn-l{left:0; width:33%}
+.turn-r{right:0; width:67%}
+.turn-l[hidden] ~ .turn-r{width:100%}
+.turn:focus{outline:none}
+.turn::after{
+  content:""; position:absolute; top:50%; width:40px; height:40px; margin-top:-20px; border-radius:50%;
+  background:rgba(9,13,24,.82) no-repeat center/18px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  opacity:0; transition:opacity .15s}
+.turn-r::after{right:14px}
+.turn-l::after{left:14px; transform:scaleX(-1)}
+.turn:focus-visible::after{opacity:1; box-shadow:0 0 0 3px var(--ice)}
+@media (hover:hover) and (pointer:fine){ .turn:hover::after{opacity:1} }
+.story .tut-nav{justify-content:center; height:34px; margin:0}
+@media (max-width:600px){
+  .story{--bars:108px}
+  dialog#sheet{width:calc(100vw - 12px); max-width:none; max-height:calc(100dvh - 12px)}
+}

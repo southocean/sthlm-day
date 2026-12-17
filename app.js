@@ -362,10 +362,10 @@
         ${p.cap ? `<span class="cp-cap${p.box ? ' fit' : ''}" style="${p.capAt
             ? `left:${p.capAt[0]}%;${p.capAt[1] > 50 ? `bottom:${100 - p.capAt[1]}%;top:auto` : `top:${p.capAt[1]}%`};max-width:${p.capAt[2] || 62}%`
             : `top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%`}">${esc(p.cap)}</span>` : ''}
-        ${p.say ? `<span class="cp-say"${p.sayAt ? ` style="left:${p.sayAt[0]}%;top:${p.sayAt[1]}%"` : ''}>${esc(p.say)}</span>` : ''}
+        ${p.say ? `<span class="cp-say"${p.sayAt ? ` style="${p.sayAt[0] > 50 ? 'left:auto;right:7%' : `left:${p.sayAt[0]}%`};${p.sayAt[1] > 50 ? 'top:auto;bottom:7%' : `top:${p.sayAt[1]}%`}"` : ''}>${esc(p.say)}</span>` : ''}
       </div>`;
     }).join('');
-    return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H}" aria-label="${esc(d.alt || '')}">
+    return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H};--tall:${(H / W).toFixed(4)}" aria-label="${esc(d.alt || '')}">
       ${cells}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${frames.join('')}</svg>
       <div class="fx-layer">${shouts.join('')}</div>
@@ -436,73 +436,150 @@
     const first = n ? ch.pages[0] : null;
     return `<section class="tut story" data-story="${esc(id)}" data-at="0">
       <div class="tut-top">
-        <h3 class="sheet-s">${esc(first ? first.h : ch.h)}</h3>
+        <h3 class="sheet-s" aria-live="polite">${esc(first ? first.h : ch.h)}</h3>
         <span class="tut-of">1 / ${slots}</span>
       </div>
-      <div class="tut-stage">${first ? comicHTML(first, 'teach') : lockHTML(id, ch)}</div>
+      <div class="tut-stage">
+        <div class="leaf">${first ? comicHTML(first, 'teach') : lockHTML(id, ch)}</div>
+        <button class="turn turn-l" aria-label="Previous page" hidden></button>
+        <button class="turn turn-r" aria-label="Next page"${slots < 2 ? ' hidden' : ''}></button>
+      </div>
       <div class="tut-nav">
-        <button class="ghost tut-prev" disabled>Back</button>
         <span class="tut-dots">${Array.from({ length: slots }, (_, i) =>
           `<i class="tut-dot${i ? '' : ' on'}${locked && i === slots - 1 ? ' lk-dot' : ''}"></i>`).join('')}</span>
-        <button class="ghost tut-next"${slots < 2 ? ' disabled' : ''}>Next</button>
       </div>
     </section>`;
   }
-// Fetch the next page's art while this one is read, so panels never pop in empty.
+  // Fetch the next pages' art while this one is read, so a page never turns onto an empty one.
   const preload = pg => pg && pg.panels.forEach(p => { new Image().src = p.img; });
+
+  /* Turning pages, the way comic readers do it: swipe, or tap the right side to
+     go on and the left side to go back; arrow keys on a computer. The page is
+     hinged on its left edge and follows the finger. */
+  let turnPage = null;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   function wireStory(id) {
     const ch = chapter(id), sec = $('.story'); if (!ch || !sec) return;
     const n = readable(id, ch);
     const locked = !chapterOpen(id, ch), slots = n + (locked ? 1 : 0);
-    const go = i => {
-      i = Math.max(0, Math.min(slots - 1, i));
-      sec.dataset.at = i;
-      const onLock = locked && i === slots - 1;
-      sec.querySelector('.sheet-s').textContent = onLock ? 'Not yet' : ch.pages[i].h;
-      sec.querySelector('.tut-of').textContent = `${i + 1} / ${slots}`;
-      sec.querySelector('.tut-stage').innerHTML =
-        onLock ? lockHTML(id, ch) : comicHTML(ch.pages[i], 'teach');
-      preload(ch.pages[i + 1 < n ? i + 1 : -1]);
-      sec.querySelectorAll('.tut-dot').forEach((d, k) => d.classList.toggle('on', k === i));
-      sec.querySelector('.tut-prev').disabled = i === 0;
-      sec.querySelector('.tut-next').disabled = i === slots - 1;
-    };
-    if (n > 1) preload(ch.pages[1]);
-    sec.querySelector('.tut-prev').onclick = () => go(+sec.dataset.at - 1);
-    sec.querySelector('.tut-next').onclick = () => go(+sec.dataset.at + 1);
-  }
+    const stage = sec.querySelector('.tut-stage'), L = sec.querySelector('.turn-l'), R = sec.querySelector('.turn-r');
+    const isLock = i => locked && i === slots - 1;
+    const seen = new Set([0]);
+    let at = 0, leaf = stage.querySelector('.leaf');
+    let flip = null;                  // {dir, to, el, top, p, raf}: the turn in progress
 
-  /* ── the tutorial: comic pages you step through ─────────────── */
-  function tutorialHTML(pages) {
-    return `<section class="tut tutorial" data-at="0">
-      <div class="tut-top">
-        <h3 class="sheet-s">${esc(pages[0].h)}</h3>
-        <span class="tut-of">1 / ${pages.length}</span>
-      </div>
-      <div class="tut-stage">${comicHTML(pages[0], 'teach')}</div>
-      <div class="tut-nav">
-        <button class="ghost tut-prev" disabled>Back</button>
-        <span class="tut-dots">${pages.map((_, i) =>
-          `<i class="tut-dot${i ? '' : ' on'}"></i>`).join('')}</span>
-        <button class="ghost tut-next">Next</button>
-      </div>
-    </section>`;
-  }
-  function wireTutorial(pages) {
-    const sec = $('.tut.tutorial'); if (!sec) return;
-    const go = n => {
-      n = Math.max(0, Math.min(pages.length - 1, n));
-      sec.dataset.at = n;
-      sec.querySelector('.sheet-s').textContent = pages[n].h;
-      sec.querySelector('.tut-of').textContent = `${n + 1} / ${pages.length}`;
-      sec.querySelector('.tut-stage').innerHTML = comicHTML(pages[n], 'teach');   // replays the panel reveal
-      sec.querySelectorAll('.tut-dot').forEach((d, i) => d.classList.toggle('on', i === n));
-      sec.querySelector('.tut-prev').disabled = n === 0;
-      sec.querySelector('.tut-next').disabled = n === pages.length - 1;
+    // The stage is as tall as the tallest page, so nothing below moves on a turn.
+    const talls = ch.pages.slice(0, n).map(p => +(/--tall:([\d.]+)/.exec(comicHTML(p)) || [0, 1])[1]);
+    sec.style.setProperty('--tmax', Math.max(.6, ...talls));
+
+    const make = i => {
+      const el = document.createElement('div');
+      el.className = 'leaf lf-laid' + (seen.has(i) ? ' lf-seen' : ' lf-wait');
+      el.innerHTML = isLock(i) ? lockHTML(id, ch) : comicHTML(ch.pages[i], 'teach');
+      return el;
     };
-    sec.querySelector('.tut-prev').onclick = () => go(+sec.dataset.at - 1);
-    sec.querySelector('.tut-next').onclick = () => go(+sec.dataset.at + 1);
+    const ahead = () => [1, 2].forEach(k => at + k < n && preload(ch.pages[at + k]));
+    const label = () => {
+      sec.dataset.at = at;
+      sec.querySelector('.sheet-s').textContent = isLock(at) ? 'Not yet' : ch.pages[at].h;
+      sec.querySelector('.tut-of').textContent = `${at + 1} / ${slots}`;
+      sec.querySelectorAll('.tut-dot').forEach((d, k) => d.classList.toggle('on', k === at));
+      L.hidden = at === 0; R.hidden = at === slots - 1;
+    };
+    // p: how far the turn has come, 0..1. The free edge sits at 1-p of the width.
+    const paint = p => {
+      flip.p = p = Math.max(0, Math.min(1, p));
+      const open = flip.dir > 0 ? p : 1 - p;              // 1 = the top sheet is edge on
+      flip.top.style.setProperty('--turn', (-Math.acos(1 - open) * 180 / Math.PI).toFixed(2) + 'deg');
+      stage.style.setProperty('--shade', (open * .5).toFixed(3));
+      stage.style.setProperty('--under', ((1 - open) * .5).toFixed(3));
+    };
+    const start = dir => {
+      const to = at + dir; if (to < 0 || to >= slots) return false;
+      const el = make(to);
+      stage.insertBefore(el, L);
+      const top = dir > 0 ? leaf : el, under = dir > 0 ? el : leaf;
+      top.classList.add('lf-up'); under.classList.add('lf-low');
+      flip = { dir, to, el, top, p: 0 };
+      paint(0);
+      return true;
+    };
+    const finish = done => {
+      const f = flip; if (!f) return;
+      cancelAnimationFrame(f.raf); flip = null;
+      const gone = done ? leaf : f.el, stay = done ? f.el : leaf;
+      gone.remove();
+      stay.classList.remove('lf-up', 'lf-low'); stay.style.removeProperty('--turn');
+      if (!done) return;
+      leaf = stay; at = f.to; seen.add(at);
+      leaf.classList.remove('lf-wait');                      // now the sound effects land
+      label(); ahead();
+    };
+    const run = (done, speed = 1) => {
+      const f = flip, from = f.p, to = done ? 1 : 0;
+      if (calm.matches) return finish(done);
+      const ms = Math.max(120, 460 * Math.abs(to - from) / speed), t0 = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - t0) / ms), e = from ? 1 - (1 - t) ** 3 : t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+        paint(from + (to - from) * e);
+        if (t < 1) f.raf = requestAnimationFrame(step); else finish(done);
+      };
+      f.raf = requestAnimationFrame(step);
+    };
+    const turn = dir => {
+      if (flip) finish(flip.settling !== false);          // a quick second tap never waits
+      if (start(dir)) { flip.settling = true; run(true); }
+    };
+    turnPage = turn;
+
+    let drag = null, dragged = false;
+    stage.addEventListener('pointerdown', e => {
+      dragged = false;
+      if (!e.isPrimary) { if (drag && drag.on && flip) run(false); drag = null; return; }
+      if (e.button || (window.visualViewport && visualViewport.scale > 1.05)) return;   // zoomed in: let them pan
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, lx: e.clientX, lt: e.timeStamp, v: 0 };
+    });
+    stage.addEventListener('pointermove', e => {
+      const d = drag; if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { drag = null; return; }
+        if (flip) finish(flip.settling !== false);
+        d.on = dragged = true; d.x = e.clientX; d.dir = dx < 0 ? 1 : -1;
+        stage.setPointerCapture(d.id);
+        d.end = !start(d.dir);
+        if (flip) flip.settling = false;
+        return;
+      }
+      d.v = .6 * d.v + .4 * (e.clientX - d.lx) / Math.max(1, e.timeStamp - d.lt);
+      d.lx = e.clientX; d.lt = e.timeStamp;
+      if (d.end) leaf.style.setProperty('--tug', (dx * .16).toFixed(1) + 'px');   // first or last page: it only gives a little
+      else if (flip) paint(-dx * d.dir / (stage.clientWidth * .85));
+    });
+    const drop = e => {
+      const d = drag; if (!d || e.pointerId !== d.id) return;
+      drag = null; if (!d.on) return;
+      if (d.end) { leaf.classList.add('lf-ease'); leaf.style.removeProperty('--tug'); setTimeout(() => leaf.classList.remove('lf-ease'), 260); return; }
+      if (!flip) return;
+      const v = e.timeStamp - d.lt > 90 ? 0 : -d.v * d.dir;
+      const done = e.type === 'pointerup' && (v > .35 || (flip.p > .35 && v > -.35));
+      flip.settling = done; run(done, 1.3);
+    };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('dragstart', e => e.preventDefault());
+    // The end of a swipe is not a tap.
+    stage.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+    L.onclick = () => turn(-1);
+    R.onclick = () => turn(1);
+    ahead();
   }
+  document.addEventListener('keydown', e => {
+    if (!turnPage || !$('#sheet').open || e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,textarea,select')) return;
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!dir) return;
+    e.preventDefault(); turnPage(dir);
+  });
 
   function openSheet(id) {
     const d = detailFor(id); if (!d) return;
@@ -515,14 +592,13 @@
       ${(d.sections || []).map(sec => `
         <h3 class="sheet-s">${esc(sec.h)}</h3>
         <ul class="sheet-l">${sec.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
-      ${d.tutorial ? `<h2 class="sheet-h2">None of us can skate</h2>${tutorialHTML(d.tutorial)}` : ''}
       ${d.videos ? `<h3 class="sheet-s">If you want to watch someone do it</h3>
         <ul class="vids">${d.videos.map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">
           <span class="v-play" aria-hidden="true">▶</span>
           <span class="v-t">${esc(v.t)}</span>
           <span class="v-m">${esc(v.by)} · ${esc(v.len)}</span></a></li>`).join('')}</ul>` : ''}`;
+    turnPage = null;
     if (hasChapter) wireStory(id);
-    if (d.tutorial) wireTutorial(d.tutorial);
     $('#sheet').showModal();
     $('#sheet').scrollTop = 0;
   }
