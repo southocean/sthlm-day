@@ -71,25 +71,51 @@ const STORY = {
         ]
       },
       {
-        h: 'The dare',
-        alt: 'Zayn on his back, the girl leaning over him. The four of us dare him, and he skates after her badly.',
-        rows: [2, 1, 2],
+        h: '...hi',
+        alt: 'Zayn lies on his back on the ice. She reaches out a hand. The four of us point: go on.',
+        rows: [1, 1],
         panels: [
-          { img:'art/s-ice-m5.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.2, say:'...hi', sayAt:[8, 8] },
-          { img:'art/s-ice-n3.webp', box:[0.03, 0.02, 0.9, 0.8], ar:1.4, say:'Go on then', sayAt:[6, 80] },
-          { img:'art/s-ice-m6.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.7, sfx:'HUP', fx:[0.2, 0.84] },
-          { img:'art/s-ice-m7.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.15, cap:'Very smooth.' },
-          { img:'art/s-ice-m8.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.3, cap:'She skates backwards. He cannot skate forwards.' }
+          { img:'art/s-ice-m5.webp', box:[0.22, 0.14, 0.78, 0.86], ar:1.4, say:'...hi', sayAt:[8, 14] },
+          { img:'art/s-ice-n3.webp', box:[0.03, 0.02, 0.9, 0.8], ar:1.55, say:'Go on then', sayAt:[6, 80] }
         ]
       },
       {
-        h: 'An hour later',
-        alt: 'She teaches him the snowplough, he falls, then he skates properly while everyone cheers.',
+        h: 'The real lesson',
+        alt: 'She glides on one leg. She pulls him along by both hands. Then he glides alone and everyone cheers.',
         rows: [2, 1],
         panels: [
-          { img:'art/s-ice-m9.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.2, cap:'Toes in. Heels wide.' },
-          { img:'art/s-ice-m10.webp', box:[0.14, 0.08, 0.86, 0.94], ar:1.2, sfx:'WHUMP', fx:[0.7, 0.88] },
+          { img:'art/s-ice-e1.webp', box:[0.17, 0.12, 0.84, 0.98], ar:1.2, cap:'She was very good.', capAt:[6, 95, 88] },
+          { img:'art/s-ice-m8.webp', box:[0.2, 0.12, 0.8, 0.94], ar:1.15, cap:'He was not.', capAt:[6, 95, 60] },
           { img:'art/s-ice-n4.webp', box:[0, 0.02, 0.9, 0.9], ar:1.45, cap:'An hour. A whole new man.', sfx:'SWISH', capAt:[4, 7, 34], fx:[0.04, 0.92] }
+        ]
+      },
+      {
+        h: 'Small talk',
+        alt: 'They skate side by side, her hand in his. Four heads peek over the boards. Both are going to Hanoi. Then nobody knows what to say.',
+        rows: [1, 2, 1],
+        panels: [
+          { img:'art/s-ice-e2.webp', box:[0.2, 0.02, 0.8, 0.72], ar:2.05, say:'Hanoi for New Year. You?', sayAt:[66, 8], cap:'For balance.', capAt:[66, 92, 30] },
+          { img:'art/s-ice-e3.webp', box:[0.22, 0.2, 0.66, 0.74], ar:1.15 },
+          { img:'art/s-ice-e4.webp', box:[0.2, 0.03, 0.8, 0.9], ar:1.2, say:'...same!', sayAt:[66, 8] },
+          { img:'art/s-ice-e5.webp', box:[0.12, 0.24, 0.9, 0.8], ar:2.0 }
+        ]
+      },
+      {
+        h: 'Off she went',
+        alt: 'She checks her watch and spots the four heads. Then she glides away backwards and blows a kiss.',
+        rows: [1, 1],
+        panels: [
+          { img:'art/s-ice-e6.webp', box:[0.08, 0.04, 0.94, 0.92], ar:1.5, cap:'She had to go.', capAt:[4, 7, 50] },
+          { img:'art/s-ice-e7.webp', box:[0.2, 0.16, 0.72, 0.9], ar:1.4, song:true, sfx:'MWAH', fx:[0.05, 0.3], size:0.8 }
+        ]
+      },
+      {
+        h: 'One question',
+        alt: 'Zayn stands dazed while Bi Om dives for the kiss. Then everyone asks for her name, and he realises he never did.',
+        rows: [1, 1],
+        panels: [
+          { img:'art/s-ice-e8.webp', box:[0.08, 0.16, 0.82, 0.84], ar:1.5, cap:'Bị Ốm caught it.', capAt:[4, 7, 50] },
+          { img:'art/s-ice-e9.webp', box:[0.06, 0.06, 0.95, 0.98], ar:1.45, say:'What’s her name?', sayAt:[5, 80] }
         ]
       }
     ]
