@@ -326,7 +326,7 @@
     const W = 1000;
     const pg = d.rows ? rowsPage(d.panels, d.rows, W) : pageFor(d.panels, W, 1240);
     const H = Math.round(pg.H || 1240);
-    const frames = [], shouts = [];
+    const frames = [], texts = [], shouts = [];
     const cells = d.panels.map((p, i) => {
       const q = pg[i].q;                                   // corners in % of the page
       const xs = q.map(c => c[0]), ys = q.map(c => c[1]);
@@ -356,18 +356,23 @@
       if (p.tbc) shouts.push(`<span class="cp-tbc" style="right:${(100 - x1 + 4).toFixed(2)}%;
         bottom:${(100 - y1 + 3.2 * W / H).toFixed(2)}%; --d:${i * 460 + 700}ms">To be continued…</span>`);
       const bottomLeftY = Math.max(q[0][1], q[1][1]);       // caption clears a slanted top edge
-      return `<div class="cp" style="left:${x0}%;top:${y0}%;width:${w}%;height:${h}%;
-          clip-path:polygon(${poly});--d:${i * 460}ms">
-        <img src="${esc(p.img)}" alt="" decoding="async" style="${p.box ? cropStyle(p, w / 100 * W / (h / 100 * H)) : `object-position:${p.pos || pg[i].pos || '50% 60%'}`}">
+      const at = `left:${x0}%;top:${y0}%;width:${w}%;height:${h}%;--d:${i * 460}ms`;
+      // Captions and speech get a twin of the panel's box above the separators:
+      // same place and size, but nothing there can slice a word.
+      if (p.cap || p.say) texts.push(`<div class="cp-txt" style="${at}">
         ${p.cap ? `<span class="cp-cap${p.box ? ' fit' : ''}" style="${p.capAt
             ? `left:${p.capAt[0]}%;${p.capAt[1] > 50 ? `bottom:${100 - p.capAt[1]}%;top:auto` : `top:${p.capAt[1]}%`};max-width:${p.capAt[2] || 62}%`
             : `top:${((bottomLeftY-y0)/h*100 + 3).toFixed(1)}%`}">${esc(p.cap)}</span>` : ''}
         ${p.say ? `<span class="cp-say"${p.sayAt ? ` style="${p.sayAt[0] > 50 ? 'left:auto;right:7%' : `left:${p.sayAt[0]}%`};${p.sayAt[1] > 50 ? 'top:auto;bottom:7%' : `top:${p.sayAt[1]}%`}"` : ''}>${esc(p.say)}</span>` : ''}
+      </div>`);
+      return `<div class="cp" style="${at};clip-path:polygon(${poly})">
+        <img src="${esc(p.img)}" alt="" decoding="async" style="${p.box ? cropStyle(p, w / 100 * W / (h / 100 * H)) : `object-position:${p.pos || pg[i].pos || '50% 60%'}`}">
       </div>`;
     }).join('');
     return `<figure class="page${cls ? ' ' + cls : ''}" style="aspect-ratio:${W}/${H};--tall:${(H / W).toFixed(4)}" aria-label="${esc(d.alt || '')}">
       ${cells}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${frames.join('')}</svg>
+      ${texts.join('')}
       <div class="fx-layer">${shouts.join('')}</div>
     </figure>`;
   }

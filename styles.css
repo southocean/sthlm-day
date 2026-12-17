@@ -426,9 +426,10 @@ body.flash{animation:flash .9s ease-out}
 .page svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 .page svg polygon{fill:none; stroke:#0b0e18; stroke-width:5; vector-effect:non-scaling-stroke; stroke-linejoin:round}
 .cp{position:absolute; overflow:hidden; container-type:inline-size; opacity:0; animation:pop .5s cubic-bezier(.2,1.3,.4,1) var(--d) forwards}
+.cp-txt{position:absolute; container-type:inline-size; pointer-events:none; opacity:0; animation:pop .5s cubic-bezier(.2,1.3,.4,1) var(--d) forwards}
 .cp img{width:100%; height:100%; object-fit:cover; display:block}
 @keyframes pop{from{opacity:0; transform:scale(.86) rotate(-1.5deg)} to{opacity:1; transform:none}}
-@media (prefers-reduced-motion:reduce){ .cp{opacity:1; animation:none} }
+@media (prefers-reduced-motion:reduce){ .cp, .cp-txt{opacity:1; animation:none} }
 .cp-cap{
   position:absolute; left:8%; right:8%; padding:5px 8px;
   background:#fff6c9; border:2px solid #11131f; box-shadow:3px 3px 0 #11131f;
@@ -598,7 +599,7 @@ dialog#sheet::-webkit-scrollbar{width:0; height:0}
 .story .leaf.lf-up > *::after{background:linear-gradient(90deg,#05070f 0%,#05070f88 35%,#05070f00 70%,#05070f99 100%); opacity:var(--shade,0)}
 .story .leaf.lf-low > *::after{background:#05070f; opacity:var(--under,0)}
 /* a page that arrives by turning is already drawn; only its sounds land, once */
-.story .lf-laid .cp{opacity:1; animation:none}
+.story .lf-laid .cp, .story .lf-laid .cp-txt{opacity:1; animation:none}
 .story .lf-laid .cp-sfx, .story .lf-laid .cp-tbc{animation-delay:calc(var(--d) * .3)}
 .story .lf-wait .cp-sfx, .story .lf-wait .cp-tbc{animation:none; opacity:0}
 .story .lf-seen .cp-sfx, .story .lf-seen .cp-tbc{animation:none; opacity:1}

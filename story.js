@@ -46,7 +46,7 @@ const STORY = {
         rows: [2, 1],
         panels: [
           { img:'art/s-ice-b2.webp', box:[0.17, 0.02, 0.82, 0.93], ar:1.1, cap:'Heels together, toes out. March.', capAt:[42, 95, 56] },
-          { img:'art/s-ice-b3.webp', box:[0.1, 0.02, 0.78, 0.97], ar:1.1, cap:'Push sideways, then glide.', capAt:[44, 95, 54] },
+          { img:'art/s-ice-b3.webp', box:[0.1, 0.02, 0.78, 0.97], ar:1.1, cap:'Push sideways, then glide.', capAt:[40, 95, 54] },
           { img:'art/s-ice-b4.webp', box:[0.08, 0.02, 0.9, 0.97], ar:1.4, cap:'Toes in, heels wide.', capAt:[4, 8, 38], sfx:'SKRRSH!', say:'Easy', sayAt:[70, 9], fx:[0.03, 0.94], size:0.62 }
         ]
       },
