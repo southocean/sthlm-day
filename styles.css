@@ -131,13 +131,14 @@ main{max-width:var(--maxw); margin:0 auto; padding:0 16px 56px}
 }
 .revealed .qmark{display:none}
 .info{
-  position:absolute; top:12px; right:12px; width:26px; height:26px; z-index:2;
+  position:absolute; top:11px; right:11px; width:32px; height:32px; z-index:2;
   display:grid; place-items:center; border-radius:50%; border:1px solid var(--line2);
-  background:var(--card2); color:var(--mid); font:italic 700 14px/1 Georgia, serif;
+  background:var(--card2); color:var(--ice); font:italic 700 14px/1 Georgia, serif;
 }
+.info svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round}
 .stop:hover .info{border-color:var(--ice2); color:var(--ice); background:#17233d}
 .stop.k-mystery .info{border-color:#4a3a1c; color:var(--gold)}
-.stop .qmark{margin-right:34px}
+.stop .qmark{margin-right:40px}
 
 /* travel rows */
 
